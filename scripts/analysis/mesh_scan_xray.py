@@ -38,9 +38,11 @@ import uproot
 from scipy import stats
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.ticker
 import matplotlib.pyplot as plt
 
 THRESH = [1, 5, 10, 30]
+GAP = "3p964mm"           # drift gas of the 4 mm frame, the only gap here
 E_ELEC = 100e3            # keV (100 MeV signal electrons)
 REF_MESH = (18.0, 50.0)
 RHO_STEEL = 8.00            # g/cm3, G4_STAINLESS-STEEL
@@ -149,7 +151,7 @@ def scan_dir(d):
     runs = collections.defaultdict(list)
     for p in sorted(glob.glob(os.path.join(d, "p2_*.root"))):
         m = TAG.search(os.path.basename(p))
-        if not m:
+        if not m or m["gap"] != GAP:       # e.g. rnd2026_heed also has 5 mm files
             continue
         e = float(m["e"].replace("p", ".")) * (1 if m["unit"] == "keV" else 1e3)
         runs[(m["gas"], m["part"], e)].append(p)
@@ -274,24 +276,32 @@ def main():
             w.writeheader()
             w.writerows(band_rows)
 
-    # ── mesh-origin hit probability vs steel areal mass (linear fit) ──────
+    # ── scaling with steel areal mass: log-log slope over the real meshes ─
+    # P ~ m^b. b = 1: proportional to the steel; b = 0: saturated. The
+    # no-steel limit is left out of the fit (log 0) and reported separately.
     lin_rows = []
     for gas in gases:
-        for e in band:
-            pts = [(steel_mg_cm2(*m), get(gas, e, m)) for m in meshes if m[2] == "slab"]
-            pts = [(x, r) for x, r in pts if r is not None]
-            if len(pts) < 3:
-                continue
-            x = np.array([p[0] for p in pts])
-            y = np.array([p[1]["P_mesh_origin"] for p in pts])
-            ey = np.array([p[1]["err_mesh_origin"] for p in pts])
-            coef, cov = np.polyfit(x, y, 1, w=1 / ey, cov="unscaled")
-            chi2 = float((((np.polyval(coef, x) - y) / ey) ** 2).sum())
-            lin_rows.append(dict(gas=gas, E_keV=e, slope_per_mg_cm2=coef[0],
-                                 slope_err=np.sqrt(cov[0, 0]), intercept=coef[1],
-                                 intercept_err=np.sqrt(cov[1, 1]), chi2=chi2, ndf=len(x) - 2))
+        for model in ("slab", "wires"):
+            for e in band:
+                pts = [(steel_mg_cm2(*m), get(gas, e, m)) for m in meshes
+                       if m[2] == model and m[1] < 1e4]
+                pts = [(x, r) for x, r in pts if r is not None]
+                if len(pts) < 3:
+                    continue
+                x = np.log([p[0] for p in pts])
+                out = dict(gas=gas, model=model, E_keV=e, n_meshes=len(pts))
+                for key, ek in (("P_mesh_origin", "err_mesh_origin"), ("P_ge1", "err_ge1")):
+                    y = np.array([p[1][key] for p in pts])
+                    ey = np.array([p[1][ek] for p in pts]) / y
+                    coef, cov = np.polyfit(x, np.log(y), 1, w=1 / ey, cov="unscaled")
+                    chi2 = float((((np.polyval(coef, x) - np.log(y)) / ey) ** 2).sum())
+                    out[f"b_{key}"] = coef[0]
+                    out[f"b_{key}_err"] = np.sqrt(cov[0, 0])
+                    out[f"chi2_{key}"] = chi2
+                out["ndf"] = len(x) - 2
+                lin_rows.append(out)
     if lin_rows:
-        with open(os.path.join(a.out, "mesh_origin_vs_steel_fit.csv"), "w", newline="") as fh:
+        with open(os.path.join(a.out, "scaling_vs_steel_loglog.csv"), "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(lin_rows[0]))
             w.writeheader()
             w.writerows(lin_rows)
@@ -377,8 +387,6 @@ def main():
     vrows = []
     if a.ref:
         for (gas, part, e), paths in sorted(scan_dir(a.ref).items()):
-            if "_3p964mm_" not in paths[0]:
-                continue
             new = data.get((gas, part, e, (18.0, 45.0, "slab")))
             if new is None:
                 continue
@@ -424,32 +432,42 @@ def figures(a, data, rows, band_rows, meshes, gases, energies, get):
     gas0 = gases[0] if gases else None
     if gas0:
         fig, axs = plt.subplots(1, 2, figsize=(12, 4.8))
-        for c, m in zip(cols, meshes):
-            E = [e for e in energies if get(gas0, e, m) and "ratio_ge1" in get(gas0, e, m)]
-            R = [get(gas0, e, m)["ratio_ge1"] for e in E]
-            eR = [get(gas0, e, m)["ratio_err_ge1"] for e in E]
-            axs[0].errorbar(E, R, yerr=eR, marker="o", ms=4, capsize=2, color=c,
-                            label=f"{mesh_name(*m)} ({steel_mg_cm2(*m):.2f} mg/cm²)")
-        axs[0].axhline(1, color="k", lw=0.8)
-        axs[0].set_xscale("log")
-        axs[0].set_xlabel("photon energy [keV]")
-        axs[0].set_ylabel("P(≥1 drift primary) / same for 18/50")
-        axs[0].set_title(f"{LABEL.get(gas0, gas0)}, 3.96 mm drift gas")
-        axs[0].legend(fontsize=8, title="wire/opening [µm]")
-        for c, g in zip(["k", "0.5"], gases):
-            br = [b for b in band_rows if b["gas"] == g]
+        # left: 40-100 keV mean hit probability vs steel areal mass, per model
+        for model, col in (("slab", "k"), ("wires", "tab:red")):
+            br = sorted((b for b in band_rows if b["gas"] == gas0 and b["model"] == model),
+                        key=lambda b: b["steel_mg_cm2"])
+            if not br:
+                continue
             x = [b["steel_mg_cm2"] for b in br]
-            for k, mk in ((1, "o"), (10, "s")):
-                axs[1].errorbar(x, [b[f"P_ge{k}_band"] * 1e3 for b in br],
-                                yerr=[b[f"err_ge{k}_band"] * 1e3 for b in br], marker=mk, ls="-",
-                                color=c, capsize=2, label=f"{LABEL.get(g, g)}, n ≥ {k}")
-            axs[1].errorbar(x, [b["P_mesh_origin_band"] * 1e3 for b in br],
-                            yerr=[b["err_mesh_origin_band"] * 1e3 for b in br], marker="^", ls=":",
-                            color=c, capsize=2, label=f"{LABEL.get(g, g)}, mesh-origin, n ≥ 1")
-        axs[1].set_xlabel("mesh steel areal mass [mg/cm²]")
-        axs[1].set_ylabel("hit probability per photon [10⁻³], mean of 40–100 keV")
-        axs[1].set_ylim(bottom=0)
-        axs[1].legend(fontsize=8)
+            axs[0].errorbar(x, [b["P_ge1_band"] * 1e3 for b in br],
+                            yerr=[b["err_ge1_band"] * 1e3 for b in br], marker="o", ls="-",
+                            color=col, capsize=2, label=f"{model}: all hits (n ≥ 1)")
+            axs[0].errorbar(x, [b["P_mesh_origin_band"] * 1e3 for b in br],
+                            yerr=[b["err_mesh_origin_band"] * 1e3 for b in br], marker="^",
+                            ls=":", color=col, capsize=2, label=f"{model}: mesh-origin hits")
+        axs[0].set_xlabel("mesh steel areal mass [mg/cm²]")
+        axs[0].set_ylabel("hits per photon [10⁻³], mean of 40–100 keV")
+        axs[0].set_title(f"{LABEL.get(gas0, gas0)}, 3.96 mm drift gas")
+        axs[0].set_ylim(bottom=0)
+        axs[0].legend(fontsize=8)
+        # right: ratio to 18/50 vs E, wire model if present
+        model = "wires" if any(m[2] == "wires" for m in meshes) else "slab"
+        mm = [m for m in meshes if m[2] == model and m[:2] != REF_MESH]
+        for c, m in zip(plt.cm.viridis(np.linspace(0, 0.85, max(len(mm), 1))), mm):
+            E = [e for e in energies if get(gas0, e, m) and "ratio_ge1" in get(gas0, e, m)]
+            axs[1].errorbar(E, [get(gas0, e, m)["ratio_ge1"] for e in E],
+                            yerr=[get(gas0, e, m)["ratio_err_ge1"] for e in E], marker="o",
+                            ms=4, capsize=2, color=c,
+                            label=f"{mesh_name(*m[:2])} ({steel_mg_cm2(*m):.2f} mg/cm²)")
+        axs[1].axhline(1, color="k", lw=0.8)
+        axs[1].set_xscale("log")
+        axs[1].set_xticks([10, 20, 40, 60, 100, 150])
+        axs[1].xaxis.set_major_formatter(matplotlib.ticker.ScalarFormatter())
+        axs[1].xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+        axs[1].set_xlabel("photon energy [keV]")
+        axs[1].set_ylabel("P(n ≥ 1) / P(n ≥ 1) of 18/50")
+        axs[1].set_title(f"{model} mesh model, {LABEL.get(gas0, gas0)}")
+        axs[1].legend(fontsize=8, title="wire/opening [µm]")
         for ax in axs:
             ax.grid(alpha=0.3)
         fig.tight_layout()
@@ -465,7 +483,7 @@ def figures(a, data, rows, band_rows, meshes, gases, energies, get):
                 n = r["nPrimDrift"]
                 axs[0].hist(n[n >= 1], bins=bins, weights=np.full((n >= 1).sum(), 1e6 / r["thrown"]),
                             histtype="step", color=c, label=mesh_name(*m))
-            r = data.get((gas0, "electron", 100.0, m))
+            r = data.get((gas0, "electron", E_ELEC, m))
             if r is not None:
                 axs[1].hist(r["nPrimDrift"], bins=np.arange(-0.5, 200, 2), density=True,
                             histtype="step", color=c, label=mesh_name(*m))
