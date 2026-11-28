@@ -1,0 +1,84 @@
+mesh_scan_detector.py  2026-11-28 02:01  commit 31fb029
+Garfield inputs: PLACEHOLDER; meshes ['m18_48', 'm18_50', 'm18_55']
+note: PLACEHOLDER inputs (orchestrator values of 2026-11-28 + transparency_sweep_gap150.csv for m18_50); not the real mesh scan
+threshold: d = 31.9 DAC -> 5.67 fC nominal (8.13 via DREAM); F target 0.8924; Magboltz magboltz_dry_20261008.json
+heed: {"gas": "ArIso", "particle": "electron100MeV", "file": "p2_ArIso_3p964mm_electron100MeV_th0_t0.root", "gitHash": "6fa7f1267ec4", "heed": 1, "pixe": 0, "events": 10000, "mean": 43.916, "median": 30.0, "P_lt_10": 0.0189, "P_lt_5": 0.0004}
+heed: {"gas": "ArIso9010", "particle": "electron100MeV", "file": "p2_ArIso9010_3p964mm_electron100MeV_th0_t0.root", "gitHash": "6fa7f1267ec4", "heed": 1, "pixe": 0, "events": 10000, "mean": 46.8623, "median": 32.0, "P_lt_10": 0.0075, "P_lt_5": 0.0001}
+heed: {"gas": "NeIso", "particle": "electron100MeV", "file": "p2_NeIso_3p964mm_electron100MeV_th0_t0.root", "gitHash": "6fa7f1267ec4", "heed": 1, "pixe": 0, "events": 10000, "mean": 21.0393, "median": 14.0, "P_lt_10": 0.2573, "P_lt_5": 0.0335}
+heed: {"gas": "NeIso8515", "particle": "electron100MeV", "file": "p2_NeIso8515_3p964mm_electron100MeV_th0_t0.root", "gitHash": "6fa7f1267ec4", "heed": 1, "pixe": 0, "events": 10000, "mean": 29.0882, "median": 19.0, "P_lt_10": 0.0672, "P_lt_5": 0.0033}
+heed: {"gas": "ArCO2Iso9352", "particle": "muon150GeV", "file": "p2_ArCO2Iso9352_3p964mm_muon150GeV_th0_t0.root", "gitHash": "6fa7f1267ec4", "heed": 1, "pixe": 0, "events": 100000, "mean": 45.865, "median": 30.0, "P_lt_10": 0.0229, "P_lt_5": 0.0005}
+heed: {"gas": "ArCF4Iso", "particle": "muon150GeV", "file": "p2_ArCF4Iso_3p964mm_muon150GeV_th0_t0.root", "gitHash": "6fa7f1267ec4", "heed": 1, "pixe": 0, "events": 100000, "mean": 49.4904, "median": 33.0, "P_lt_10": 0.0117, "P_lt_5": 0.0002}
+heed: {"gas": "ArCO2Iso9352", "particle": "heed_mip e-100MeV vs mu150GeV", "file": "heed/*.txt", "proxy_keep": 0.9347, "mean": 38.0426, "median": 28.0, "P_lt_10": 0.0283, "P_lt_5": 0.0006, "mu_mean": 40.7005, "mu_median": 30.0, "mu_P_lt_10": 0.0232, "KS_e_vs_mu": 0.0438}
+heed: {"gas": "ArCF4Iso", "particle": "heed_mip e-100MeV vs mu150GeV", "file": "heed/*.txt", "proxy_keep": 0.942, "mean": 41.4449, "median": 31.0, "P_lt_10": 0.0138, "P_lt_5": 0.0002, "mu_mean": 43.9957, "mu_median": 33.0, "mu_P_lt_10": 0.0118, "KS_e_vs_mu": 0.0437}
+calibration theta=2.0 sigma=0.39 enc=1500.0 target=0.8924 T=0.9182: G_ref=3644  (thr 5.67 fC = 35404 e-)
+pillars: electrons lost 0.0467 (data amp deficit 0.0565); events with every electron on a pillar 0.0000; DREAM-threshold loss 0.0009 (data pillar eff deficit 0.0352)
+F_vmm=0.8924 target 0.8924; DREAM-threshold model F=0.9991 (expected 1.0000); thr/MPV(pooled)=0.651 (data 162/236 = 0.686); thr/median(pooled)=0.374 (data 162/438 = 0.370)
+spectrum: data per-pad q/med {"0.01": 0.094, "0.05": 0.248, "0.1": 0.358, "0.25": 0.599, "0.75": 1.606, "0.9": 2.565}
+spectrum: model per-pad q/med {"0.01": 0.185, "0.05": 0.326, "0.1": 0.418, "0.25": 0.632, "0.75": 1.562, "0.9": 2.468} KS pooled 0.021, data sigma ln median 0.401
+meshscan dv=-0: meas 0.734  model(data scale 1.000) 0.734  model(e-fold 22.4 V) 0.734
+meshscan dv=-10: meas 0.607  model(data scale 0.726) 0.602  model(e-fold 22.4 V) 0.542
+meshscan dv=-20: meas 0.459  model(data scale 0.525) 0.446  model(e-fold 22.4 V) 0.330
+meshscan dv=-30: meas 0.313  model(data scale 0.377) 0.295  model(e-fold 22.4 V) 0.164
+meshscan dv=-40: meas 0.193  model(data scale 0.267) 0.170  model(e-fold 22.4 V) 0.075
+meshscan dv=-50: meas 0.113  model(data scale 0.197) 0.100  model(e-fold 22.4 V) 0.037
+meshscan dv=-60: meas 0.065  model(data scale 0.144) 0.059  model(e-fold 22.4 V) 0.019
+meshscan dv=-70: meas 0.041  model(data scale 0.113) 0.040  model(e-fold 22.4 V) 0.010
+meshscan dv=-80: meas 0.025  model(data scale nan) nan  model(e-fold 22.4 V) 0.005
+meshscan dv=-90: meas 0.014  model(data scale nan) nan  model(e-fold 22.4 V) 0.002
+meshscan dv=-100: meas 0.008  model(data scale nan) nan  model(e-fold 22.4 V) 0.001
+timing 625 V/cm: (MID-OUT)/sqrt2 68% half-width model 13.4 ns vs data 17.0 ns; 90% half-width model 21.7 vs data 28.0
+timing 750 V/cm: (MID-OUT)/sqrt2 68% half-width model 14.1 ns vs data 16.2 ns; 90% half-width model 23.1 vs data 26.5
+VMM timing at the SPS point (model): {"n_fired": 35549, "t_median": 106.98282118066132, "t_q05": 56.832033211904374, "t_q95": 179.56371369624804, "sigma68": 35.259772185566156, "rms": 37.16921193188198, "sigma68_walkcorr": 15.518108125493638, "tail_gt_med_plus_50": 0.1127739176910743}
+[nominal] ArCO2Iso9352 625 V/cm: base eff 0.8920, d ineff/d lnG -0.2277, d ineff/d lnT -0.2645  m18_48: dIneff sameV -0.0036+-0.0004 eqG +0.0031+-0.0003  m18_55: dIneff sameV +0.0140+-0.0006 eqG -0.0054+-0.0004
+data-driven: eff(1) = 0.8890 (threshold survival, 53 pads, T = 162 ADC)
+[nominal] ArCO2Iso9352 750 V/cm: base eff 0.8769, d ineff/d lnG -0.2485, d ineff/d lnT -0.2762  m18_48: dIneff sameV +0.0054+-0.0006 eqG +0.0131+-0.0006  m18_55: dIneff sameV +0.0018+-0.0007 eqG -0.0177+-0.0007
+[nominal] ArCF4Iso 625 V/cm: base eff 0.9093, d ineff/d lnG -0.1830, d ineff/d lnT -0.2162  m18_48: dIneff sameV -0.0002+-0.0004 eqG +0.0054+-0.0004  m18_55: dIneff sameV +0.0064+-0.0005 eqG -0.0077+-0.0004
+[nominal] ArCF4Iso 750 V/cm: base eff 0.9086, d ineff/d lnG -0.1879, d ineff/d lnT -0.2317  m18_48: dIneff sameV +0.0008+-0.0005 eqG +0.0065+-0.0004  m18_55: dIneff sameV +0.0050+-0.0006 eqG -0.0091+-0.0005
+[nominal] ArIso 625 V/cm: base eff 0.9055, d ineff/d lnG -0.2174, d ineff/d lnT -0.2613  m18_48: dIneff sameV +0.0013+-0.0005 eqG +0.0077+-0.0004  m18_55: dIneff sameV +0.0060+-0.0006 eqG -0.0095+-0.0005
+[nominal] ArIso 750 V/cm: base eff 0.8819, d ineff/d lnG -0.2572, d ineff/d lnT -0.2852  m18_48: dIneff sameV +0.0164+-0.0007 eqG +0.0249+-0.0008  m18_55: dIneff sameV -0.0127+-0.0008 eqG -0.0293+-0.0009
+[nominal] ArIso9010 625 V/cm: base eff 0.9348, d ineff/d lnG -0.1682, d ineff/d lnT -0.1986  m18_48: dIneff sameV -0.0039+-0.0004 eqG +0.0008+-0.0001  m18_55: dIneff sameV +0.0129+-0.0006 eqG -0.0008+-0.0001
+[nominal] ArIso9010 750 V/cm: base eff 0.9284, d ineff/d lnG -0.1834, d ineff/d lnT -0.2201  m18_48: dIneff sameV -0.0006+-0.0004 eqG +0.0050+-0.0004  m18_55: dIneff sameV +0.0077+-0.0006 eqG -0.0066+-0.0004
+[nominal] NeIso 625 V/cm: base eff 0.6054, d ineff/d lnG -0.5128, d ineff/d lnT -0.5434  m18_48: dIneff sameV +0.0027+-0.0008 eqG +0.0185+-0.0007  m18_55: dIneff sameV +0.0147+-0.0010 eqG -0.0254+-0.0008
+[nominal] NeIso 750 V/cm: base eff 0.5602, d ineff/d lnG -0.5199, d ineff/d lnT -0.5111  m18_48: dIneff sameV +0.0293+-0.0010 eqG +0.0454+-0.0011  m18_55: dIneff sameV -0.0226+-0.0011 eqG -0.0634+-0.0013
+[nominal] NeIso8515 625 V/cm: base eff 0.8126, d ineff/d lnG -0.3729, d ineff/d lnT -0.4142  m18_48: dIneff sameV -0.0109+-0.0005 eqG +0.0003+-0.0001  m18_55: dIneff sameV +0.0296+-0.0009 eqG -0.0005+-0.0001
+[nominal] NeIso8515 750 V/cm: base eff 0.8060, d ineff/d lnG -0.3752, d ineff/d lnT -0.3933  m18_48: dIneff sameV -0.0081+-0.0006 eqG +0.0036+-0.0003  m18_55: dIneff sameV +0.0245+-0.0008 eqG -0.0055+-0.0004
+[SPS_mu150GeV] ArCO2Iso9352 625 V/cm: base eff 0.9091, d ineff/d lnG -0.1998, d ineff/d lnT -0.2113  m18_48: dIneff sameV -0.0032+-0.0004 eqG +0.0027+-0.0003  m18_55: dIneff sameV +0.0116+-0.0006 eqG -0.0037+-0.0003
+[SPS_mu150GeV] ArCO2Iso9352 750 V/cm: base eff 0.8962, d ineff/d lnG -0.2190, d ineff/d lnT -0.2677  m18_48: dIneff sameV +0.0055+-0.0005 eqG +0.0126+-0.0006  m18_55: dIneff sameV +0.0015+-0.0006 eqG -0.0148+-0.0006
+[SPS_mu150GeV] ArCF4Iso 625 V/cm: base eff 0.9210, d ineff/d lnG -0.1677, d ineff/d lnT -0.1905  m18_48: dIneff sameV -0.0008+-0.0004 eqG +0.0044+-0.0003  m18_55: dIneff sameV +0.0064+-0.0005 eqG -0.0065+-0.0004
+[SPS_mu150GeV] ArCF4Iso 750 V/cm: base eff 0.9204, d ineff/d lnG -0.1740, d ineff/d lnT -0.1969  m18_48: dIneff sameV -0.0002+-0.0004 eqG +0.0054+-0.0004  m18_55: dIneff sameV +0.0051+-0.0005 eqG -0.0081+-0.0004
+calibration theta=2.0 sigma=0.39 enc=1500.0 target=0.8924 T=0.9182: G_ref=3644  (thr 5.67 fC = 35404 e-)
+[nominal] ArCO2Iso9352 750 V/cm: base eff 0.8769, d ineff/d lnG -0.2485, d ineff/d lnT -0.2762  m18_48: dIneff sameV +0.0054+-0.0006 eqG +0.0131+-0.0006  m18_55: dIneff sameV +0.0018+-0.0007 eqG -0.0177+-0.0007
+calibration theta=0.5 sigma=0.39 enc=1500.0 target=0.8924 T=0.9182: G_ref=3680  (thr 5.67 fC = 35404 e-)
+[theta 0.5] ArCO2Iso9352 750 V/cm: base eff 0.8712, d ineff/d lnG -0.2577, d ineff/d lnT -0.2767  m18_48: dIneff sameV +0.0049+-0.0006 eqG +0.0130+-0.0006  m18_55: dIneff sameV -0.0010+-0.0007 eqG -0.0194+-0.0007
+calibration theta=1.0 sigma=0.39 enc=1500.0 target=0.8924 T=0.9182: G_ref=3642  (thr 5.67 fC = 35404 e-)
+[theta 1] ArCO2Iso9352 750 V/cm: base eff 0.8733, d ineff/d lnG -0.2468, d ineff/d lnT -0.2778  m18_48: dIneff sameV +0.0060+-0.0006 eqG +0.0132+-0.0006  m18_55: dIneff sameV +0.0011+-0.0007 eqG -0.0177+-0.0007
+calibration theta=3.0 sigma=0.39 enc=1500.0 target=0.8924 T=0.9182: G_ref=3596  (thr 5.67 fC = 35404 e-)
+[theta 3] ArCO2Iso9352 750 V/cm: base eff 0.8752, d ineff/d lnG -0.2501, d ineff/d lnT -0.3081  m18_48: dIneff sameV +0.0057+-0.0006 eqG +0.0146+-0.0006  m18_55: dIneff sameV +0.0001+-0.0006 eqG -0.0179+-0.0007
+calibration theta=2.0 sigma=0.269 enc=1500.0 target=0.8924 T=0.9182: G_ref=3400  (thr 5.67 fC = 35404 e-)
+[sigma_lnG 0.269] ArCO2Iso9352 750 V/cm: base eff 0.8742, d ineff/d lnG -0.2632, d ineff/d lnT -0.3065  m18_48: dIneff sameV +0.0056+-0.0006 eqG +0.0146+-0.0006  m18_55: dIneff sameV -0.0001+-0.0007 eqG -0.0198+-0.0007
+calibration theta=2.0 sigma=0.47 enc=1500.0 target=0.8924 T=0.9182: G_ref=3840  (thr 5.67 fC = 35404 e-)
+[sigma_lnG 0.47] ArCO2Iso9352 750 V/cm: base eff 0.8776, d ineff/d lnG -0.2369, d ineff/d lnT -0.2649  m18_48: dIneff sameV +0.0043+-0.0005 eqG +0.0124+-0.0006  m18_55: dIneff sameV +0.0006+-0.0006 eqG -0.0161+-0.0006
+calibration theta=2.0 sigma=0.39 enc=0.0 target=0.8924 T=0.9182: G_ref=3634  (thr 5.67 fC = 35404 e-)
+[ENC 0] ArCO2Iso9352 750 V/cm: base eff 0.8762, d ineff/d lnG -0.2486, d ineff/d lnT -0.2795  m18_48: dIneff sameV +0.0047+-0.0006 eqG +0.0132+-0.0006  m18_55: dIneff sameV +0.0004+-0.0007 eqG -0.0180+-0.0007
+calibration theta=2.0 sigma=0.39 enc=3000.0 target=0.8924 T=0.9182: G_ref=3639  (thr 5.67 fC = 35404 e-)
+[ENC 3000] ArCO2Iso9352 750 V/cm: base eff 0.8757, d ineff/d lnG -0.2484, d ineff/d lnT -0.2790  m18_48: dIneff sameV +0.0056+-0.0006 eqG +0.0133+-0.0006  m18_55: dIneff sameV +0.0009+-0.0007 eqG -0.0178+-0.0007
+calibration theta=2.0 sigma=0.39 enc=1500.0 target=0.8528 T=0.9182: G_ref=3125  (thr 5.67 fC = 35404 e-)
+[target: all VMM loss = threshold] ArCO2Iso9352 750 V/cm: base eff 0.8340, d ineff/d lnG -0.3094, d ineff/d lnT -0.3373  m18_48: dIneff sameV +0.0065+-0.0006 eqG +0.0159+-0.0006  m18_55: dIneff sameV +0.0011+-0.0007 eqG -0.0223+-0.0007
+calibration theta=2.0 sigma=0.39 enc=1500.0 target=0.8924 T=0.9182: G_ref=3644  (thr 5.67 fC = 35404 e-)
+[thr x0.5 after calib] ArCO2Iso9352 750 V/cm: base eff 0.9771, d ineff/d lnG -0.0660, d ineff/d lnT -0.0819  m18_48: dIneff sameV +0.0021+-0.0003 eqG +0.0038+-0.0003  m18_55: dIneff sameV -0.0007+-0.0004 eqG -0.0048+-0.0003
+calibration theta=2.0 sigma=0.39 enc=1500.0 target=0.8924 T=0.9182: G_ref=3644  (thr 5.67 fC = 35404 e-)
+[thr x1.5 after calib] ArCO2Iso9352 750 V/cm: base eff 0.7437, d ineff/d lnG -0.4037, d ineff/d lnT -0.4165  m18_48: dIneff sameV +0.0069+-0.0007 eqG +0.0194+-0.0007  m18_55: dIneff sameV +0.0014+-0.0008 eqG -0.0290+-0.0008
+calibration theta=2.0 sigma=0.39 enc=1500.0 target=0.8924 T=0.9182: G_ref=3313  (thr 5.67 fC = 35404 e-)
+[no pillar shadow] ArCO2Iso9352 750 V/cm: base eff 0.8757, d ineff/d lnG -0.2777, d ineff/d lnT -0.2835  m18_48: dIneff sameV +0.0050+-0.0006 eqG +0.0135+-0.0006  m18_55: dIneff sameV +0.0008+-0.0007 eqG -0.0186+-0.0007
+[N 10000] ArCO2Iso9352 750 V/cm: base eff 0.8700, d ineff/d lnG -0.2540, d ineff/d lnT -0.2964  m18_48: dIneff sameV +0.0061+-0.0012 eqG +0.0141+-0.0012  m18_55: dIneff sameV +0.0001+-0.0014 eqG -0.0176+-0.0013
+convergence N 10000: G_ref 3574
+[N 40000 (nominal)] ArCO2Iso9352 750 V/cm: base eff 0.8769, d ineff/d lnG -0.2485, d ineff/d lnT -0.2762  m18_48: dIneff sameV +0.0054+-0.0006 eqG +0.0131+-0.0006  m18_55: dIneff sameV +0.0018+-0.0007 eqG -0.0177+-0.0007
+convergence N 40000 (nominal): G_ref 3644
+[N 160000] ArCO2Iso9352 750 V/cm: base eff 0.8742, d ineff/d lnG -0.2564, d ineff/d lnT -0.2943  m18_48: dIneff sameV +0.0057+-0.0003 eqG +0.0139+-0.0003  m18_55: dIneff sameV +0.0008+-0.0003 eqG -0.0182+-0.0003
+convergence N 160000: G_ref 3617
+[step 0.1 ns (N 10000)] ArCO2Iso9352 750 V/cm: base eff 0.8700, d ineff/d lnG -0.2540, d ineff/d lnT -0.2964  m18_48: dIneff sameV +0.0061+-0.0012 eqG +0.0141+-0.0012  m18_55: dIneff sameV +0.0001+-0.0014 eqG -0.0176+-0.0013
+convergence step 0.1 ns (N 10000): G_ref 3574
+[step 1.0 ns (N 10000)] ArCO2Iso9352 750 V/cm: base eff 0.8700, d ineff/d lnG -0.2540, d ineff/d lnT -0.2964  m18_48: dIneff sameV +0.0061+-0.0012 eqG +0.0141+-0.0012  m18_55: dIneff sameV +0.0001+-0.0014 eqG -0.0176+-0.0013
+convergence step 1.0 ns (N 10000): G_ref 3574
+[step 0.5 ns (N 10000, same seed)] ArCO2Iso9352 750 V/cm: base eff 0.8700, d ineff/d lnG -0.2540, d ineff/d lnT -0.2964  m18_48: dIneff sameV +0.0061+-0.0012 eqG +0.0141+-0.0012  m18_55: dIneff sameV +0.0001+-0.0014 eqG -0.0176+-0.0013
+convergence step 0.5 ns (N 10000, same seed): G_ref 3574

@@ -1,0 +1,9 @@
+gas,particle,file,gitHash,heed,pixe,events,mean,median,P_lt_10,P_lt_5,proxy_keep,mu_mean,mu_median,mu_P_lt_10,KS_e_vs_mu
+ArIso,electron100MeV,p2_ArIso_3p964mm_electron100MeV_th0_t0.root,6fa7f1267ec4,1,0,10000,43.916,30,0.0189,0.0004,,,,,
+ArIso9010,electron100MeV,p2_ArIso9010_3p964mm_electron100MeV_th0_t0.root,6fa7f1267ec4,1,0,10000,46.8623,32,0.0075,0.0001,,,,,
+NeIso,electron100MeV,p2_NeIso_3p964mm_electron100MeV_th0_t0.root,6fa7f1267ec4,1,0,10000,21.0393,14,0.2573,0.0335,,,,,
+NeIso8515,electron100MeV,p2_NeIso8515_3p964mm_electron100MeV_th0_t0.root,6fa7f1267ec4,1,0,10000,29.0882,19,0.0672,0.0033,,,,,
+ArCO2Iso9352,muon150GeV,p2_ArCO2Iso9352_3p964mm_muon150GeV_th0_t0.root,6fa7f1267ec4,1,0,100000,45.865,30,0.02289,0.00048,,,,,
+ArCF4Iso,muon150GeV,p2_ArCF4Iso_3p964mm_muon150GeV_th0_t0.root,6fa7f1267ec4,1,0,100000,49.4904,33,0.01174,0.00022,,,,,
+ArCO2Iso9352,heed_mip e-100MeV vs mu150GeV,heed/*.txt,,,,,38.0426,28,0.028285,0.0006,0.934696,40.7005,30,0.02324,0.04376
+ArCF4Iso,heed_mip e-100MeV vs mu150GeV,heed/*.txt,,,,,41.4449,31,0.0138,0.00024,0.942021,43.9957,33,0.011755,0.043695
