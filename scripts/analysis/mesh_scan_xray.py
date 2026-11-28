@@ -41,6 +41,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 THRESH = [1, 5, 10, 30]
+E_ELEC = 100e3            # keV (100 MeV signal electrons)
 REF_MESH = (18.0, 50.0)
 RHO_STEEL = 8.00            # g/cm3, G4_STAINLESS-STEEL
 GAS_VOLUMES = ("DriftGas", "AmpGas")
@@ -51,15 +52,21 @@ TAG = re.compile(r"p2_(?P<gas>[A-Za-z0-9]+)_(?P<gap>[0-9p]+mm)_(?P<part>gamma|el
 LABEL = {"ArIso": "Ar/iso 95/5", "ArCO2Iso9352": "Ar/CO2/iso 93/5/2"}
 
 
-def steel_mg_cm2(wire, opening):
+def steel_mg_cm2(wire, opening, model="slab"):
     """Steel areal mass of the effective-density slab (DetectorConstruction):
     thickness 2d, fill pi*d/(4p)  ->  rho*pi*d^2/(2p)."""
     p = wire + opening
     return RHO_STEEL * np.pi * (wire * 1e-4) ** 2 / (2 * p * 1e-4) * 1e3
 
 
-def mesh_name(w, o):
-    return "no steel" if o > 1e4 else f"{w:g}/{o:g}"
+def mesh_name(w, o, model="slab"):
+    n = "no steel" if o > 1e4 else f"{w:g}/{o:g}"
+    return n if model == "slab" else f"{n} {model}"
+
+
+def ref_of(m):
+    """The 18/50 mesh of the same model."""
+    return (REF_MESH[0], REF_MESH[1], m[2])
 
 
 def origin(cv, pbv):
@@ -161,14 +168,23 @@ def main():
 
     # ── read everything ───────────────────────────────────────────────────
     data = {}            # (gas, part, E, (w, o)) -> pooled
+    # mesh<w>x<o>/ and later rounds mesh<w>x<o>_r2/ ... pool by run point;
+    # collect() still requires equal geometryHash and gitHash
+    pooled = collections.defaultdict(list)
     for d in sorted(glob.glob(os.path.join(a.indir, "mesh*"))):
         for (gas, part, e), paths in scan_dir(d).items():
-            lab = f"{os.path.basename(d)} {gas} {part} {e:g}"
+            # mesh18x50, mesh18x50_r2 -> one point; mesh18x50_wires is another model
+            md = re.sub(r"_r\d+$", "", os.path.basename(d))
+            pooled[(md, gas, part, e)] += paths
+    for (md, gas, part, e), paths in sorted(pooled.items()):
+        if True:
+            lab = f"{md} {gas} {part} {e:g}"
             r = collect(paths, BR_G if part == "gamma" else BR_E, lab, problems)
             if r is None:
                 continue
-            data[(gas, part, e, (r["wire"], r["open"]))] = r
-    meshes = sorted({k[3] for k in data}, key=lambda m: -steel_mg_cm2(*m))
+            model = "wires" if md.endswith("_wires") else "slab"
+            data[(gas, part, e, (r["wire"], r["open"], model))] = r
+    meshes = sorted({k[3] for k in data}, key=lambda m: (m[2] != "slab", -steel_mg_cm2(*m)))
     gases = sorted({k[0] for k in data}, key=lambda g: g != "ArIso")
     energies = sorted({k[2] for k in data if k[1] == "gamma"})
 
@@ -176,13 +192,13 @@ def main():
     rows, cats = [], set()
     for gas in gases:
         for e in energies:
-            ref = data.get((gas, "gamma", e, REF_MESH))
             for m in meshes:
+                ref = data.get((gas, "gamma", e, ref_of(m)))
                 r = data.get((gas, "gamma", e, m))
                 if r is None:
                     continue
                 n, N = r["nPrimDrift"], r["thrown"]
-                row = dict(gas=gas, E_keV=e, mesh=mesh_name(*m), wire_um=m[0], open_um=m[1],
+                row = dict(gas=gas, E_keV=e, mesh=mesh_name(*m), wire_um=m[0], open_um=m[1], model=m[2],
                            steel_mg_cm2=round(steel_mg_cm2(*m), 4), thrown=N,
                            nfiles=r["nfiles"], geometryHash=r["geoHash"], gitHash=r["gitHash"])
                 for k in THRESH:
@@ -206,7 +222,7 @@ def main():
                 mesh_hits = int(np.char.startswith(og.astype(str), "mesh").sum())
                 row["P_mesh_origin"], row["err_mesh_origin"] = binom(mesh_hits, N)
                 row["mesh_share"] = mesh_hits / max(det.sum(), 1)
-                if ref is not None and m != REF_MESH and det.sum() and (ref["nPrimDrift"] >= 1).sum():
+                if ref is not None and m[:2] != REF_MESH and det.sum() and (ref["nPrimDrift"] >= 1).sum():
                     ks = stats.ks_2samp(n[det], ref["nPrimDrift"][ref["nPrimDrift"] >= 1])
                     row["KS_vs_18_50"], row["KS_p"] = ks.statistic, ks.pvalue
                 rows.append(row)
@@ -220,7 +236,7 @@ def main():
 
     def get(gas, e, m):
         for r in rows:
-            if r["gas"] == gas and r["E_keV"] == e and (r["wire_um"], r["open_um"]) == m:
+            if r["gas"] == gas and r["E_keV"] == e and (r["wire_um"], r["open_um"], r["model"]) == m:
                 return r
         return None
 
@@ -232,7 +248,7 @@ def main():
             rr = [get(gas, e, m) for e in band]
             if any(r is None for r in rr) or not rr:
                 continue
-            out = dict(gas=gas, mesh=mesh_name(*m), steel_mg_cm2=round(steel_mg_cm2(*m), 4),
+            out = dict(gas=gas, mesh=mesh_name(*m), model=m[2], steel_mg_cm2=round(steel_mg_cm2(*m), 4),
                        thrown_total=sum(r["thrown"] for r in rr))
             for k in THRESH + ["mesh"]:
                 key, ek = (f"P_ge{k}", f"err_ge{k}") if k != "mesh" else ("P_mesh_origin", "err_mesh_origin")
@@ -240,7 +256,8 @@ def main():
                 out[f"{ek}_band"] = np.sqrt(np.sum([r[ek] ** 2 for r in rr])) / len(rr)
             band_rows.append(out)
     for out in band_rows:
-        ref = next((b for b in band_rows if b["gas"] == out["gas"] and b["mesh"] == "18/50"), None)
+        ref = next((b for b in band_rows if b["gas"] == out["gas"]
+                    and b["mesh"] == mesh_name(18, 50, out["model"])), None)
         if ref is None:
             continue
         for k in THRESH + ["mesh"]:
@@ -261,7 +278,7 @@ def main():
     lin_rows = []
     for gas in gases:
         for e in band:
-            pts = [(steel_mg_cm2(*m), get(gas, e, m)) for m in meshes]
+            pts = [(steel_mg_cm2(*m), get(gas, e, m)) for m in meshes if m[2] == "slab"]
             pts = [(x, r) for x, r in pts if r is not None]
             if len(pts) < 3:
                 continue
@@ -295,7 +312,7 @@ def main():
                     if any(r is None for r in rr):
                         continue
                     E = np.array(energies)
-                    out = dict(layer=f"MM{i}", gas=gas, mesh=mesh_name(*m),
+                    out = dict(layer=f"MM{i}", gas=gas, mesh=mesh_name(*m), model=m[2],
                                flux_covered_MHz=float(flux[sel].sum()),
                                flux_total_MHz=float(flux.sum()))
                     for k in THRESH:
@@ -312,7 +329,7 @@ def main():
                     fold_rows.append(out)
         for out in fold_rows:
             ref = next((b for b in fold_rows if b["gas"] == out["gas"] and b["layer"] == out["layer"]
-                        and b["mesh"] == "18/50"), None)
+                        and b["mesh"] == mesh_name(18, 50, out["model"])), None)
             if ref is None:
                 continue
             for k in THRESH:
@@ -329,9 +346,9 @@ def main():
     # ── electrons ─────────────────────────────────────────────────────────
     erows = []
     for gas in gases:
-        ref = data.get((gas, "electron", 100.0, REF_MESH))
         for m in meshes:
-            r = data.get((gas, "electron", 100.0, m))
+            ref = data.get((gas, "electron", E_ELEC, ref_of(m)))
+            r = data.get((gas, "electron", E_ELEC, m))
             if r is None:
                 continue
             n, N = r["nPrimDrift"], r["thrown"]
@@ -344,7 +361,7 @@ def main():
                        edep_mean_keV=float(r["edepDrift"].mean() / 1e3))
             for k in (5, 10):
                 row[f"P_lt{k}"], row[f"err_lt{k}"] = binom(int((n_all < k).sum()), N)
-            if ref is not None and m != REF_MESH:
+            if ref is not None and m[:2] != REF_MESH:
                 n0 = np.concatenate([ref["nPrimDrift"], np.zeros(max(ref["thrown"] - len(ref["nPrimDrift"]), 0))])
                 ks = stats.ks_2samp(n_all, n0)
                 row["KS_vs_18_50"], row["KS_p"] = ks.statistic, ks.pvalue
@@ -362,7 +379,7 @@ def main():
         for (gas, part, e), paths in sorted(scan_dir(a.ref).items()):
             if "_3p964mm_" not in paths[0]:
                 continue
-            new = data.get((gas, part, e, (18.0, 45.0)))
+            new = data.get((gas, part, e, (18.0, 45.0, "slab")))
             if new is None:
                 continue
             old = collect(paths, BR_G if part == "gamma" else BR_E, f"ref {gas} {part} {e:g}", problems)
@@ -390,6 +407,17 @@ def main():
                 w.writeheader()
                 w.writerows(vrows)
 
+    with open(os.path.join(a.out, "problems.txt"), "w") as fh:
+        fh.write("\n".join(problems) + "\n")
+    try:
+        figures(a, data, rows, band_rows, meshes, gases, energies, get)
+    except Exception as ex:
+        print(f"figures failed: {ex!r}")
+    print(f"{len(rows)} photon points, {len(erows)} electron points, "
+          f"{len(problems)} problems (see problems.txt). Output: {a.out}")
+
+
+def figures(a, data, rows, band_rows, meshes, gases, energies, get):
     # ── figure 1: ratio to 18/50 of P(n>=1) and P(n>=10) vs E, + band vs steel
     plt.rcParams.update({"font.family": "sans-serif", "font.size": 11})
     cols = plt.cm.viridis(np.linspace(0, 0.9, len(meshes)))
@@ -454,10 +482,6 @@ def main():
         fig.tight_layout()
         fig.savefig(os.path.join(a.out, "fig2_spectra.png"), dpi=130)
 
-    with open(os.path.join(a.out, "problems.txt"), "w") as fh:
-        fh.write("\n".join(problems) + "\n")
-    print(f"{len(rows)} photon points, {len(erows)} electron points, "
-          f"{len(problems)} problems (see problems.txt). Output: {a.out}")
 
 
 if __name__ == "__main__":

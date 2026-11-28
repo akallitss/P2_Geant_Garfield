@@ -75,6 +75,14 @@ struct SimConfig {
                                        //   supersedes "48x19"). Modelled as a 2*wire slab
                                        //   of effective-density steel.
                                        //   mm_sim --mesh-wire / --mesh-open
+    std::string p2_mesh_model = "slab"; // "slab" (default): the effective-density slab.
+                                       // "wires": two crossed layers of steel wires
+                                       // (straight cylinders, d, pitch d+opening) over a
+                                       // square patch of half-side p2_mesh_region_mm
+                                       // around the gun aim point, gas elsewhere in the
+                                       // 2d mesh plane. Same steel per area, real holes.
+                                       // Not woven, not calendered (2026-11-28).
+    double p2_mesh_region_mm = 25.0;
     double p2_front_gap_mm   = 3.950;  // outer window -> drift foil = frame top (8.0) -
                                        // ledge (4.0) - foil (0.050), P2_Frame_V2.0.stp
     double p2_cath_gap_mm    = 0.0;    // 0 = ONE drift-cathode foil (2026-10-06).

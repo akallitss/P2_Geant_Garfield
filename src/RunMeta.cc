@@ -54,6 +54,11 @@ std::string GeometryDigest(const SimConfig& cfg) {
        // Envelope layout revision (outlines are P2Wedge.hh constants, not
        // config): frame on the Dynamask, carbon back frame to the pad zone.
        << ";envelope=v2-dynamask";
+    // Wire-resolved mesh: appended only when used, so every slab run keeps
+    // the hash it had before the option existed.
+    if (cfg.p2_mesh_model != "slab")
+        os << ";meshModel=" << cfg.p2_mesh_model
+           << ";meshRegion=" << cfg.p2_mesh_region_mm;
 
     // Pillars: the set name plus the generated table's size, for the same
     // reason as the pad map below -- a re-extraction must change the hash.

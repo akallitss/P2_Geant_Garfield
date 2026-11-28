@@ -55,6 +55,9 @@ void PrintUsage() {
     std::cerr << "                      measured mesh is 18/50). Built as a 2*wire slab of\n";
     std::cerr << "                      steel at density x pi*wire/(4*pitch); a huge opening\n";
     std::cerr << "                      (e.g. 1e6) leaves the slab but removes its steel\n";
+    std::cerr << "  --mesh-model <m>    slab (default) | wires: two crossed layers of steel\n";
+    std::cerr << "                      cylinders with real holes, over a square of half-side\n";
+    std::cerr << "                      --mesh-region <mm> (default 25) around the aim point\n";
     std::cerr << "  --pillars <set>     Mesh-support pillars: saclay (V1 mask, det1-det4),\n";
     std::cerr << "                      cern (det5), none  (default: saclay)\n";
     std::cerr << "  --gun-x <mm>        Beam aim x [gerber coords]  (default: 302.49)\n";
@@ -153,6 +156,15 @@ int main(int argc, char** argv) {
         else if (arg == "--bulge-back"  && i+1<argc) config.p2_bulge_back_mm  = std::stod(argv[++i]);
         else if (arg == "--mesh-wire"   && i+1<argc) config.p2_mesh_wire_um   = std::stod(argv[++i]);
         else if (arg == "--mesh-open"   && i+1<argc) config.p2_mesh_open_um   = std::stod(argv[++i]);
+        else if (arg == "--mesh-model"  && i+1<argc) {
+            config.p2_mesh_model = argv[++i];
+            if (config.p2_mesh_model != "slab" && config.p2_mesh_model != "wires") {
+                std::cerr << "Unknown --mesh-model: " << config.p2_mesh_model
+                          << " (slab | wires)\n";
+                return 1;
+            }
+        }
+        else if (arg == "--mesh-region" && i+1<argc) config.p2_mesh_region_mm = std::stod(argv[++i]);
         else if (arg == "--pillars"     && i+1<argc) {
             config.p2_pillars = argv[++i];
             if (config.p2_pillars != "saclay" && config.p2_pillars != "cern" &&
@@ -247,7 +259,8 @@ int main(int argc, char** argv) {
         std::cout << "  Drift gap      : " << config.p2_drift_mm << " mm\n";
         std::cout << "  Amp gap        : " << config.p2_amp_um << " um\n";
         std::cout << "  Mesh           : " << config.p2_mesh_wire_um << " um wire / "
-                  << config.p2_mesh_open_um << " um opening\n";
+                  << config.p2_mesh_open_um << " um opening, model "
+                  << config.p2_mesh_model << "\n";
         std::cout << "  Pillars        : " << config.p2_pillars << "\n";
         std::cout << "  Gun aim (x,y)  : (" << config.p2_gun_x_mm << ", "
                   << config.p2_gun_y_mm << ") mm\n";

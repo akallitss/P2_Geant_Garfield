@@ -157,6 +157,9 @@ def parse_args():
                    help="Woven-mesh opening [um] passed to mm_sim "
                         "(default: mm_sim's own, 45). Either mesh option adds "
                         "_mesh<wire>x<open> to the tags")
+    p.add_argument("--mesh-model", choices=["slab", "wires"], default=None,
+                   help="mm_sim --mesh-model (default: mm_sim's own, slab); "
+                        "wires adds _wires to the tags")
     p.add_argument("--energies", type=float, nargs="+", default=None,
                    metavar="MEV",
                    help="Replace the energy list of --scan electron/photon/muon [MeV]")
@@ -371,7 +374,7 @@ def write_wrapper(job_dir: Path, exe: str, setup: str, physics: str) -> Path:
 
 def mesh_flags(args):
     """mm_sim mesh options and the tag suffix that goes with them."""
-    if args.mesh_wire is None and args.mesh_open is None:
+    if args.mesh_wire is None and args.mesh_open is None and not args.mesh_model:
         return "", ""
     flags, w, o = "", args.mesh_wire, args.mesh_open
     if w is not None:
@@ -380,6 +383,10 @@ def mesh_flags(args):
         flags += f" --mesh-open {o:g}"
     sfx = (f"_mesh{'def' if w is None else f'{w:g}'}x"
            f"{'def' if o is None else f'{o:g}'}").replace(".", "p")
+    if args.mesh_model:
+        flags += f" --mesh-model {args.mesh_model}"
+        if args.mesh_model != "slab":
+            sfx += f"_{args.mesh_model}"
     return flags.strip(), sfx
 
 

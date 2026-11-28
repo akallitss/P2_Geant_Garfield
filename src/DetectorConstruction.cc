@@ -978,7 +978,53 @@ G4VPhysicalVolume* DetectorConstruction::ConstructP2() {
     PlaceLayer("DriftGas",          polyDriftOpening, tDrift, matGas, visDrift, &driftLV);
     fDriftGasLV = driftLV;
     fP2MeshZ = zF;                      // drift gas ends / mesh begins
-    PlaceLayer("Micromesh",         polyDriftOpening, tMesh,  matMesh, visMesh);
+    G4int nMeshCells = 0;
+    if (fConfig.p2_mesh_model == "wires") {
+        // Wire-resolved mesh (--mesh-model wires). The 2d mesh plane is gas;
+        // its LV keeps the name "Micromesh" so the fine-cut region below
+        // finds it (and propagates to the wires), but its PV is
+        // "MeshPlaneGas". Inside, around the aim point, two crossed layers of
+        // straight steel cylinders (d, pitch p) built from replicas; the wire
+        // PVs are called "Micromesh" so convVolume / edepMesh keep working.
+        // Steel per area = 2 * (pi d^2/4) / p = pi d^2/(2p), as for the slab.
+        auto* planeLV = new G4LogicalVolume(Prism("MeshPlaneGas", polyDriftOpening, tMesh),
+                                            matGas, "Micromesh");
+        planeLV->SetVisAttributes(visGasV);
+        new G4PVPlacement(nullptr, G4ThreeVector(0, 0, zF + tMesh/2), planeLV,
+                          "MeshPlaneGas", worldLV, false, 0, true);
+        nMeshCells = static_cast<G4int>(2.0 * fConfig.p2_mesh_region_mm * mm / meshPitch);
+        const G4double S2 = 0.5 * nMeshCells * meshPitch;       // half side
+        const G4double rW = 0.5 * dWire * (1.0 - 1e-6);          // touch, not overlap
+        auto* boxLV = new G4LogicalVolume(new G4Box("MeshWireBox", S2, S2, dWire),
+                                          matGas, "MeshWireBox");
+        boxLV->SetVisAttributes(visGasV);
+        new G4PVPlacement(nullptr, G4ThreeVector(fConfig.p2_gun_x_mm * mm,
+                                                 fConfig.p2_gun_y_mm * mm, 0),
+                          boxLV, "MeshWireBox", planeLV, false, 0, true);
+        auto* wireLV = new G4LogicalVolume(new G4Tubs("MeshWire", 0, rW, S2, 0, CLHEP::twopi),
+                                           matSteel, "MeshWire");
+        wireLV->SetVisAttributes(visMesh);
+        for (int layer = 0; layer < 2; ++layer) {
+            const bool alongY = layer == 0;   // layer 0: wires along y, cells along x
+            const std::string ln = "MeshWireLayer" + std::to_string(layer);
+            auto* layLV = new G4LogicalVolume(new G4Box(ln, S2, S2, dWire/2), matGas, ln);
+            auto* cellLV = new G4LogicalVolume(
+                new G4Box(ln + "_Cell", alongY ? meshPitch/2 : S2,
+                          alongY ? S2 : meshPitch/2, dWire/2), matGas, ln + "_Cell");
+            layLV->SetVisAttributes(G4VisAttributes::GetInvisible());
+            cellLV->SetVisAttributes(G4VisAttributes::GetInvisible());
+            auto* rot = new G4RotationMatrix();
+            if (alongY) rot->rotateX(90.0 * deg); else rot->rotateY(90.0 * deg);
+            new G4PVPlacement(rot, G4ThreeVector(), wireLV, "Micromesh", cellLV, false, 0, false);
+            new G4PVReplica(ln + "_Cell", cellLV, layLV, alongY ? kXAxis : kYAxis,
+                            nMeshCells, meshPitch);
+            new G4PVPlacement(nullptr, G4ThreeVector(0, 0, (layer == 0 ? -0.5 : 0.5) * dWire),
+                              layLV, ln, boxLV, false, 0, true);
+        }
+        zF += tMesh;
+    } else {
+        PlaceLayer("Micromesh",         polyDriftOpening, tMesh,  matMesh, visMesh);
+    }
     G4LogicalVolume* ampLV = nullptr;
     fP2AmpEntryZ = zF;                  // mesh ends / amplification gap begins
     PlaceLayer("AmpGas",            polyDriftOpening, tAmp,   matGas,  visAmp, &ampLV);
@@ -1227,6 +1273,11 @@ G4VPhysicalVolume* DetectorConstruction::ConstructP2() {
            << " um -> " << tMesh/um << " um slab, fill "
            << meshFill << ", steel "
            << matMesh->GetDensity() * tMesh / (mg/cm2) << " mg/cm2" << G4endl;
+    if (fConfig.p2_mesh_model == "wires")
+        G4cout << "  Mesh model     : WIRES, 2 x " << nMeshCells << " steel wires d = "
+               << dWire/um << " um, pitch " << meshPitch/um << " um, over "
+               << nMeshCells * meshPitch / mm << " mm square at the aim point; "
+               << "gas elsewhere in the mesh plane" << G4endl;
     G4cout << "  Window bulge   : " << hFront/mm  << " / " << hBack/mm << " mm sag" << G4endl;
     G4cout << "  Pillars        : " << fConfig.p2_pillars << " mask, "
            << nPillars << " placed in the amp gap" << G4endl;
