@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ===== hub metadata (read by scripts/build_hub.py) ===================== -->
+<title>A more open mesh does not lower the P2 photon background</title>
+<meta name="description" content="Geant4 with the P2Sim photon spectrum (energy and angle): going from an 18/50 to an 18/60 mesh leaves the photon hit rate unchanged ({{R0}} in MM0). Less steel means fewer electrons from the mesh, but the bigger holes let more electrons from the copper pads into the drift gas.">
+<meta name="category" content="Simulation">
+<meta name="keywords" content="P2,Micromegas,mesh,photon background,Geant4,P2Sim">
+<meta name="date" content="2026-11-28">
+<meta name="updated" content="2026-11-28">
+<meta name="visibility" content="public">
+<!-- ======================================================================= -->
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .viz { --s-steel:#257de0; --s-cu:#f47230; --s-gas:#00b894; --s-oth:#9aa0aa;
+         --grid:#e9e6df; --axis:#9aa0aa; --ink:var(--fg); --ink2:var(--fg-muted);
+         --wire:#6b7686; --pad:#c77a3a; --gasfill:#eef6f3; }
+  @media (prefers-color-scheme: dark) {
+    .viz { --s-steel:#338ced; --s-cu:#e76624; --s-gas:#00a888; --s-oth:#7d838d;
+           --grid:#2b2f37; --axis:#6c717a; --wire:#9aa5b5; --pad:#d08a4c; --gasfill:#17231f; }
+  }
+  .stats { display:grid; gap:.8rem; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); margin:1.4em 0; }
+  .stat { background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius); padding:.8em 1em; }
+  .stat .lab { color:var(--fg-muted); font-size:.85rem; }
+  .stat .val { font-size:1.7rem; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .stat .sub { color:var(--fg-muted); font-size:.8rem; }
+  #t-main td.n { white-space:nowrap; }
+  .chart { position:relative; background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius); padding:.8em .8em .4em; margin:1em 0; }
+  .chart svg { display:block; width:100%; height:auto; overflow:visible; }
+  .chart .ttl { font-weight:600; font-size:.95rem; margin:0 0 .2em .2em; }
+  .chart .cap { color:var(--fg-muted); font-size:.82rem; margin:.2em .2em .3em; }
+  .legend { display:flex; flex-wrap:wrap; gap:.4em 1.1em; font-size:.82rem; color:var(--fg-muted); margin:.3em .2em; }
+  .legend span { display:inline-flex; align-items:center; gap:.4em; }
+  .legend i { display:inline-block; width:14px; height:10px; border-radius:3px; }
+  .legend i.ln { height:0; border-top:2px solid; border-radius:0; width:18px; }
+  .legend i.ln.d { border-top-style:dashed; }
+  .controls { display:flex; flex-wrap:wrap; gap:.5em; align-items:center; margin:.6em 0; font-size:.88rem; color:var(--fg-muted); }
+  .seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  .seg button { font:inherit; background:var(--bg-elev); color:var(--fg-muted); border:0; padding:.3em .8em; cursor:pointer; }
+  .seg button + button { border-left:1px solid var(--border); }
+  .seg button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+  .tip { position:absolute; pointer-events:none; background:var(--bg-elev); border:1px solid var(--border); border-radius:8px;
+         box-shadow:var(--shadow); padding:.4em .6em; font-size:.8rem; line-height:1.4; display:none; z-index:5; white-space:nowrap; }
+  .tip b { font-variant-numeric:tabular-nums; }
+  .tip .sw { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:.35em; vertical-align:0; }
+  text { font-family:var(--font); }
+  .ax text { fill:var(--ink2); font-size:11px; }
+  .ax line, .ax path { stroke:var(--axis); }
+  .gr line { stroke:var(--grid); }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .twocol { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+  .cartoon text { font-size:12px; fill:var(--ink); }
+  .cartoon .small { font-size:10.5px; fill:var(--ink2); }
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="../">Alexandra Kallitsopoulou</a>
+  <nav class="nav"><a href="../">Home</a><a href="../notes/">Notes</a></nav>
+</div></header>
+
+<main class="wrap viz">
+  <article>
+    <header class="note-header">
+      <h1>A more open mesh does not lower the P2 photon background</h1>
+      <p class="muted">Going from an 18/50 to an 18/60 mesh removes 13 % of the steel, but the photon hit rate stays the same.
+      The electrons the mesh no longer emits are replaced by electrons from the copper pads, which now get through the bigger holes.
+      Geant4 simulation with the P2Sim photon spectrum, energies and angles, 28 November 2026.</p>
+      <div class="meta-row">
+        <span class="pill">Simulation</span>
+        <time datetime="2026-11-28">2026-11-28</time>
+        <span class="faint">P2, Micromegas, mesh, photon background, Geant4, P2Sim</span>
+      </div>
+    </header>
+
+    <div class="note-body">
+
+<h2>The question</h2>
+<p>The P2 Micromegas see a large photon background: about 47 GHz of photons per MM0 layer, mostly 40–150 keV.
+Most of the photons that leave a signal convert in a solid next to the drift gas, not in the gas itself.
+The conversion electron escapes into the gas and ionises it. The stainless-steel micromesh is one of
+those solids, so the proposal was:</p>
+<blockquote>Use a more open mesh, 18 µm wires with 60 µm openings instead of 50 µm. That is 13 % less steel, so
+it should give fewer photon conversions and less background.</blockquote>
+<p>We simulated it. <strong>The background does not go down.</strong></p>
+
+<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+  <div class="stat"><div class="lab">MM0 photon hit rate, 18/50 (today)</div><div class="val">{{MM0_5050}} MHz</div><div class="sub">± {{MM0_5050e}}, ≥ 1 primary electron in the drift gas</div></div>
+  <div class="stat"><div class="lab">MM0 photon hit rate, 18/60 (proposed)</div><div class="val">{{MM0_5060}} MHz</div><div class="sub">± {{MM0_5060e}}</div></div>
+  <div class="stat"><div class="lab">ratio 18/60 / 18/50</div><div class="val">{{R0}}</div><div class="sub">MM1 {{R1}}, MM2 {{R2}}</div></div>
+  <div class="stat"><div class="lab">no mesh steel at all</div><div class="val">{{RNS1}}</div><div class="sub">ratio to 18/50 in MM1 (MM2 {{RNS2}}, MM0 {{RNS0}}, see text)</div></div>
+</div>
+
+<h2>Why: copper electrons replace steel electrons</h2>
+<p>The mesh sits 150 µm above the copper readout pads. A photon that crosses the drift gas reaches the
+mesh first, and through the holes of the mesh it reaches the copper pads below. Both metals photo-absorb or Compton scatter it, and
+both emit electrons. Steel (Fe, Z = 26) and copper (Z = 29) emit a similar number of electrons per unit area.</p>
+
+<figure class="chart cartoon" aria-label="Cross-section sketch of the drift gas, mesh wires and copper pads for 18/50 and 18/60">
+<div class="ttl">What changes when the mesh opens up (sketch, not to scale)</div>
+<svg id="cartoon" viewBox="0 0 640 335" role="img"></svg>
+<figcaption class="cap">Photons (wavy) convert in a mesh wire (blue electrons) or in the copper pad (orange electrons).
+A wider opening removes steel but uncovers more copper. The electrons that reach the drift gas, and so the hits, stay about the same.
+The numbers are the MM0 hit rates from each source, folded with the P2Sim spectrum.</figcaption>
+</figure>
+
+<p>Counting where every hit starts gives the picture below.
+For the open 18/60 mesh, the hits from the steel change by {{dSteel}} MHz and the hits from the copper by {{dCu}} MHz.
+Gas conversions and the drift cathode barely change. Even <em>removing the steel completely</em>
+changes the total by only {{RNSpct1}} in MM1 and MM2, because the copper takes over most of the steel's share.
+(In MM0 the change is {{RNSpct}}, but only by coincidence: the hits above 40 keV fall by about 10 % there too,
+and extra hits from a 10–15 keV line in its spectrum make up for them; see below.)</p>
+
+<div class="controls">Layer <span class="seg" data-ctl="layer"></span></div>
+<figure class="chart" id="c-origin">
+  <div class="ttl">Photon hit rate by where the hit starts</div>
+  <div class="legend" id="lg-origin"></div>
+  <svg viewBox="0 0 640 200"></svg>
+  <figcaption class="cap">Hit = at least one primary electron in the 3.96 mm drift gas. "Gas": the photon itself converted in the gas.
+  "Other": drift cathode, pillars and the rest. Hover for numbers.</figcaption>
+  <div class="tip"></div>
+</figure>
+
+<h2>The P2 photon background we used</h2>
+<p>The photons come from P2Sim (Matthieu Gailliard, <code>BkgHistograms.root</code>, detector test geometry MMP2_v4).
+For every photon entering a layer's drift gap it records the energy and the angle. We used both:
+the energy spectrum <em>and</em> the incidence angle (median 17.5° in MM0, 22 % of the flux beyond 30°).</p>
+
+<div class="controls">Layer <span class="seg" data-ctl="layer"></span></div>
+<figure class="chart" id="c-flux">
+  <div class="ttl">P2Sim photon flux entering the drift gap</div>
+  <div class="cap">MHz per 5 keV bin, whole layer, log scale. Hover for values.</div>
+  <svg viewBox="0 0 640 250"></svg>
+  <div class="tip"></div>
+</figure>
+<figure class="chart" id="c-inc">
+  <div class="ttl">Incidence angle of the P2Sim photons</div>
+  <div class="cap">Share of the flux per degree, measured from the normal (0° = perpendicular to the layer)</div>
+  <svg viewBox="0 0 640 220"></svg>
+  <div class="tip"></div>
+</figure>
+
+<p>{{lowline}}</p>
+<p>Multiplying the flux by the simulated probability that a photon of that energy and angle makes a hit
+gives the hit rate per energy, split by origin. The chart below shows what the proposed mesh <em>changes</em> in each
+energy band. In every band the steel hits (blue) go down and the copper hits (orange) go up by about the same
+amount, so the total (black) stays at zero within the errors (the largest deviation is +0.6 ± 0.3 MHz, 2.3σ, in the
+0–20 keV band of MM0). Switch to "no steel" to see the limit. There the copper makes up for most, but not all, of the
+steel above 40 keV, and the 10–15 keV hits go up.</p>
+
+<div class="controls">Layer <span class="seg" data-ctl="layer"></span> &nbsp; Mesh <span class="seg" data-ctl="cmp"></span></div>
+<figure class="chart" id="c-hits">
+  <div class="ttl" id="hits-ttl"></div>
+  <div class="legend" id="lg-hits"></div>
+  <svg viewBox="0 0 640 280"></svg>
+  <figcaption class="cap">Change of the hit rate in MHz per photon-energy band, P2Sim flux × Geant4 hit probability (energy and angle).
+  Bars are ± 1σ statistical (the two meshes are independent simulations). Hover for values.</figcaption>
+  <div class="tip"></div>
+</figure>
+
+<h2>All the numbers</h2>
+<p>Ar/iC<sub>4</sub>H<sub>10</sub> 95/5, 3.96 mm drift gas, hit = ≥ 1 primary electron in the drift gas. MHz per layer, the whole layer.</p>
+<div style="overflow-x:auto">
+<table id="t-main"></table>
+</div>
+<p>The answer does not depend on the threshold. The 18/60 to 18/50 ratio for ≥ 10 and ≥ 30 primary electrons is
+{{R0_10}} and {{R0_30}} in MM0. Above a few primaries a hit is a whole photo- or Compton electron track, not a single ionisation.</p>
+
+<h2>How far to trust this</h2>
+<ul>
+<li><strong>Angles matter for the absolute rate, not for the ratio.</strong> Oblique photons cross more metal and more gas.
+  Folding in the P2Sim angles raises the MM0 rate from {{norm5050}} to {{MM0_5050}} MHz (+{{angpct}} %) for every mesh alike.</li>
+<li><strong>The same answer in every variant.</strong> The ratio 18/60 / 18/50 in MM0 is:
+  <ul>
+  <li>{{R0}} with angles;</li>
+  <li>{{R0_norm}} with normal incidence only;</li>
+  <li>{{R0_inv}} with angle interpolation in path length instead of angle;</li>
+  <li>{{R0_old}} from the first scan (normal incidence, 10–150 keV);</li>
+  <li>{{R0_slab}} from the cruder mesh model, a uniform steel sheet of the same mass. That model has no holes, so it
+  gets the absolute rate wrong (it hides the copper), but it gives the same ratio.</li>
+  </ul></li>
+<li><strong>Statistics:</strong> 2·10<sup>6</sup> photons per job, with:
+  <ul>
+  <li>4·10<sup>7</sup> per point at 40–150 keV and normal incidence;</li>
+  <li>10<sup>7</sup> per point at 20°, 40° and 60° (40–300 keV), 4·10<sup>6</sup> below 40 keV;</li>
+  <li>1.6·10<sup>9</sup> photons over the three meshes; 8.5·10<sup>8</sup> of them are new for this cross-check.</li>
+  </ul>
+  The quoted errors are statistical, propagated through the fold.</li>
+<li><strong>Geometry:</strong>
+  <ul>
+  <li>The mesh is two crossed layers of round steel wires with real holes (Geant4, wire-resolved).</li>
+  <li>Not modelled: the weave, the calendering, and the mesh alloy (G4 stainless steel is used).</li>
+  <li>The 18/50 mesh is the measured P2 mesh. 18/60 is the candidate.</li>
+  <li>The readout pads, PCB, pillars, drift cathode and window are as in the P2 production geometry.</li>
+  </ul></li>
+<li><strong>Physics:</strong> Geant4 with Garfield++/Heed for the primary ionisation in the gas (the P2 production settings).</li>
+<li><strong>Not covered:</strong>
+  <ul>
+  <li>photons that P2Sim records entering the gap from behind (through the PCB), {{behind0}} % of the MM0 flux;</li>
+  <li>photons above 1 MeV, 0.4 %;</li>
+  <li>incidence beyond 60°, which is taken with the 60° response, 2 % of the flux.</li>
+  </ul>
+  None of these is expected to favour one mesh.</li>
+<li><strong>What this is not:</strong> it counts primary ionisation. Transparency, gain, timing and ion backflow change too
+  with the mesh: transparency improves a little, the gain drops by about 15 % at fixed voltage, and ion backflow rises by about 22 %.
+  That is a separate study, also done; ask if you want it.</li>
+</ul>
+
+<div class="callout"><p><strong>Bottom line.</strong> Going from 18/50 to 18/60 changes the photon hit rate by less
+than 1 % in every layer: {{R0}} (MM0), {{R1}} (MM1), {{R2}} (MM2). The metal under the drift gas, mesh plus pads, sets the
+background, and a more open mesh only replaces iron electrons with copper electrons. Even the extreme limit, no mesh steel
+at all, would gain only about 10 % in MM1 and MM2 and nothing in MM0.</p></div>
+
+<h2>Where it is</h2>
+<ul>
+<li>Simulation code and results: <code>P2_Geant_Garfield</code>, <code>docs/results/mesh_scan/p2spec/</code> (this cross-check) and
+<code>docs/results/mesh_scan/xray/</code> (the first scan). Binary of commit ddb0fb6 (wires) and 1ca036c (no steel).</li>
+<li>Fold: <code>scripts/analysis/mesh_scan_p2spec.py</code>. HTCondor clusters 13799355–13799392.</li>
+</ul>
+
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <span>Alexandra Kallitsopoulou</span>
+  <span><a href="../notes/">← all notes</a></span>
+</div></footer>
+
+<script>
+const D = /*DATA*/null;
+(function(){
+const NS = "http://www.w3.org/2000/svg";
+const css = n => getComputedStyle(document.querySelector('.viz')).getPropertyValue(n).trim();
+const el = (t, a={}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const fmt = (v, d=2) => v.toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d});
+const CL = [["mesh steel","Mesh steel","--s-steel"],["pad copper","Pad copper","--s-cu"],["gas","Gas","--s-gas"],["other","Other","--s-oth"]];
+const MESHES = ["18/50","18/60","no steel"];
+const LAB = {"18/50":"18/50 (today)","18/60":"18/60 (proposed)","no steel":"no steel (limit)"};
+const st = {layer:0, cmp:"18/60"};
+const L = () => D.layers[st.layer];
+
+// segmented controls
+const CTL = {layer:[["MM0",0],["MM1",1],["MM2",2]], cmp:[["18/60","18/60"],["no steel","no steel"]]};
+document.querySelectorAll('.seg').forEach(s => {
+  const k = s.dataset.ctl;
+  CTL[k].forEach(([lab, v]) => { const b = document.createElement('button'); b.textContent = lab; b.dataset.v = v;
+    b.onclick = () => { st[k] = typeof CTL[k][0][1] === 'number' ? +v : v; render(); }; s.appendChild(b); });
+});
+function syncCtl(){ document.querySelectorAll('.seg').forEach(s => s.querySelectorAll('button').forEach(b =>
+  b.setAttribute('aria-pressed', String(b.dataset.v == st[s.dataset.ctl])))); }
+
+function tipAt(fig, html, x, y){ const t = fig.querySelector('.tip'); t.innerHTML = html; t.style.display = 'block';
+  const r = fig.getBoundingClientRect(); let lx = x - r.left + 14, ly = y - r.top + 10;
+  if (lx + t.offsetWidth > r.width) lx = x - r.left - t.offsetWidth - 14; t.style.left = lx + 'px'; t.style.top = ly + 'px'; }
+function tipOff(fig){ fig.querySelector('.tip').style.display = 'none'; }
+const sw = c => `<span class="sw" style="background:${css(c)}"></span>`;
+
+function legend(id, items){ const g = document.getElementById(id); g.innerHTML = items.map(([lab, c, kind]) =>
+  `<span><i class="${kind||''}" style="${kind ? 'border-color:'+css(c) : 'background:'+css(c)}"></i>${lab}</span>`).join(''); }
+
+// ---------- origin stacked bars ----------
+function drawOrigin(){
+  const fig = document.getElementById('c-origin'), svg = fig.querySelector('svg'); svg.innerHTML = '';
+  legend('lg-origin', CL.map(c => [c[1], c[2]]));
+  const W = 640, ml = 112, mr = 46, top = 8, bh = 36, gap = 16;
+  const f = L().folded;
+  const tot = m => f[m]["P1"][0];
+  const xmax = Math.max(...MESHES.map(tot)) * 1.05;
+  const x = v => ml + v / xmax * (W - ml - mr);
+  const H = top + MESHES.length * (bh + gap) + 24; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const gg = el('g', {class:'gr'}, svg), ax = el('g', {class:'ax'}, svg);
+  const step = xmax > 60 ? 20 : 10;
+  for (let v = 0; v <= xmax; v += step) { el('line', {x1:x(v), x2:x(v), y1:top-4, y2:H-22}, gg);
+    const t = el('text', {x:x(v), y:H-6, 'text-anchor':'middle'}, ax); t.textContent = v; }
+  const t = el('text', {x:W-mr+8, y:H-6}, ax); t.textContent = 'MHz';
+  MESHES.forEach((m, i) => {
+    const y = top + i * (bh + gap); let acc = 0;
+    const lt = el('text', {x:ml-10, y:y+bh/2+4, 'text-anchor':'end', style:'font-size:12.5px;fill:var(--ink)'}, svg); lt.textContent = LAB[m];
+    CL.forEach(([k, lab, c], j) => {
+      const v = k === 'other' ? f[m]['P_drift cathode'][0] + f[m]['P_other'][0] : f[m]['P_'+k][0];
+      const x0 = x(acc), x1 = x(acc + v); acc += v;
+      const w = Math.max(x1 - x0 - 2, 0.5);
+      const r = el('rect', {x:x0, y:y, width:w, height:bh, rx:j===CL.length-1?4:1, fill:css(c)}, svg);
+      if (w > 34) { const tx = el('text', {x:x0 + w/2, y:y+bh/2+4, 'text-anchor':'middle', style:'font-size:11px;fill:#fff;font-weight:600'}, svg); tx.textContent = fmt(v,1); }
+      r.addEventListener('mousemove', e => tipAt(fig, `<div>${LAB[m]} · ${L().layer}</div>${sw(c)}${lab}: <b>${fmt(v)} MHz</b> (${fmt(100*v/tot(m),1)} %)<br>total: <b>${fmt(tot(m))} ± ${fmt(f[m]['P1'][1])} MHz</b>`, e.clientX, e.clientY));
+      r.addEventListener('mouseleave', () => tipOff(fig));
+    });
+    const tt = el('text', {x:x(acc)+8, y:y+bh/2+4, style:'font-size:12px;font-weight:700;fill:var(--ink)'}, svg); tt.textContent = fmt(tot(m),1);
+  });
+}
+
+// ---------- generic line chart ----------
+function lineChart(fig, o){
+  const svg = fig.querySelector('svg'); svg.innerHTML = '';
+  const [W, H] = svg.getAttribute('viewBox').split(' ').slice(2).map(Number);
+  const ml = 56, mr = 14, mt = 10, mb = 38;
+  const X = o.x, n = X.length;
+  const xs = v => ml + (v - o.x0) / (o.x1 - o.x0) * (W - ml - mr);
+  let ys;
+  if (o.logY) { const a = Math.log10(o.y0), b = Math.log10(o.y1); ys = v => mt + (1 - (Math.log10(Math.max(v, o.y0)) - a) / (b - a)) * (H - mt - mb); }
+  else ys = v => mt + (1 - (v - o.y0) / (o.y1 - o.y0)) * (H - mt - mb);
+  const gg = el('g', {class:'gr'}, svg), ax = el('g', {class:'ax'}, svg);
+  o.yticks.forEach(v => { el('line', {x1:ml, x2:W-mr, y1:ys(v), y2:ys(v)}, gg);
+    const t = el('text', {x:ml-6, y:ys(v)+4, 'text-anchor':'end'}, ax); t.textContent = o.yfmt ? o.yfmt(v) : v; });
+  o.xticks.forEach(v => { const t = el('text', {x:xs(v), y:H-mb+16, 'text-anchor':'middle'}, ax); t.textContent = v;
+    el('line', {x1:xs(v), x2:xs(v), y1:H-mb, y2:H-mb+4}, ax); });
+  el('line', {x1:ml, x2:W-mr, y1:H-mb, y2:H-mb}, ax);
+  const xl = el('text', {x:(ml+W-mr)/2, y:H-4, 'text-anchor':'middle'}, ax); xl.textContent = o.xlabel;
+  const yl = el('text', {x:12, y:(mt+H-mb)/2, 'text-anchor':'middle', transform:`rotate(-90 12 ${(mt+H-mb)/2})`}, ax); yl.textContent = o.ylabel;
+  o.series.forEach(s => {
+    let d = '', on = false;
+    if (o.step) { const hw = (X[1] - X[0]) / 2;
+      for (let i = 0; i < n; i++) { if (X[i] > o.x1) break; const v = Math.max(s.v[i], o.y0);
+        d += (i ? 'L' : 'M') + xs(X[i]-hw).toFixed(1) + ',' + ys(v).toFixed(1) + 'L' + xs(X[i]+hw).toFixed(1) + ',' + ys(v).toFixed(1); }
+      el('path', {d, fill:'none', stroke:css(s.c), 'stroke-width':1.5, 'stroke-linejoin':'round'}, svg); return; }
+    for (let i = 0; i < n; i++) { const v = s.v[i];
+      if (X[i] < o.x0 || X[i] > o.x1 || v == null || (o.logY && v <= 0)) { on = false; continue; }
+      d += (on ? 'L' : 'M') + xs(X[i]).toFixed(1) + ',' + ys(Math.min(v, o.y1)).toFixed(1); on = true; }
+    el('path', {d, fill:'none', stroke:css(s.c), 'stroke-width':s.w||2, 'stroke-dasharray':s.dash?'5 4':'', 'stroke-linejoin':'round'}, svg);
+  });
+  const cross = el('line', {y1:mt, y2:H-mb, stroke:css('--axis'), 'stroke-width':1, visibility:'hidden'}, svg);
+  const hit = el('rect', {x:ml, y:mt, width:W-ml-mr, height:H-mt-mb, fill:'transparent'}, svg);
+  hit.addEventListener('mousemove', e => {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const xv = o.x0 + (p.x - ml) / (W - ml - mr) * (o.x1 - o.x0);
+    let i = 0, best = 1e9; X.forEach((v, j) => { if (Math.abs(v - xv) < best) { best = Math.abs(v - xv); i = j; } });
+    cross.setAttribute('x1', xs(X[i])); cross.setAttribute('x2', xs(X[i])); cross.setAttribute('visibility', 'visible');
+    tipAt(fig, o.tip(i), e.clientX, e.clientY);
+  });
+  hit.addEventListener('mouseleave', () => { cross.setAttribute('visibility', 'hidden'); tipOff(fig); });
+}
+
+function niceTicks(lo, hi, n){ const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1,2,2.5,5,10].map(s => s*mag).find(s => span/s <= n) || mag*10; const out = [];
+  for (let v = Math.ceil(lo/step)*step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10)); return out; }
+
+function drawFlux(){
+  const l = L(), fig = document.getElementById('c-flux');
+  const tot = l.flux.reduce((a,b) => a+b, 0);
+  lineChart(fig, {x:l.E, x0:0, x1:600, y0:1, y1:5e3, logY:true, step:true, yticks:[1,10,100,1000],
+    yfmt:v => v >= 1000 ? (v/1000)+'k' : v, xticks:[0,100,200,300,400,500,600], xlabel:'photon energy [keV]', ylabel:'MHz / 5 keV',
+    series:[{v:l.flux, c:'--accent'}],
+    tip:i => `<div>${l.E[i]-2.5}–${l.E[i]+2.5} keV</div><b>${fmt(l.flux[i],1)} MHz</b> of ${fmt(tot,0)} MHz (${l.layer})`});
+}
+function drawInc(){
+  const l = L(), fig = document.getElementById('c-inc');
+  const tot = l.inc_hist.reduce((a,b) => a+b, 0), sh = l.inc_hist.map(v => 100*v/tot);
+  let cum = 0; const cdf = sh.map(v => cum += v);
+  lineChart(fig, {x:l.inc, x0:0, x1:90, y0:0, y1:Math.max(...sh)*1.1, yticks:niceTicks(0, Math.max(...sh)*1.1, 4),
+    yfmt:v => v+' %', xticks:[0,15,30,45,60,75,90], xlabel:'incidence angle [deg]', ylabel:'% per degree',
+    series:[{v:sh, c:'--accent'}],
+    tip:i => `<div>${l.inc[i]-0.5}–${l.inc[i]+0.5}°</div><b>${fmt(sh[i],2)} %</b> of the flux<br>below ${l.inc[i]+0.5}°: <b>${fmt(cdf[i],1)} %</b>`});
+}
+function drawHits(){
+  const l = L(), fig = document.getElementById('c-hits'), m2 = st.cmp, B = l.band_rates, svg = fig.querySelector('svg'); svg.innerHTML = '';
+  document.getElementById('hits-ttl').textContent = `Hit rate of ${m2 === 'no steel' ? 'no mesh steel' : 'the 18/60 mesh'} minus 18/50, per photon-energy band (${l.layer})`;
+  const K = [['mesh steel','Mesh steel','--s-steel'],['pad copper','Pad copper','--s-cu'],['gas','Gas','--s-gas'],['P1','Total','--fg']];
+  legend('lg-hits', K.map(k => [k[1], k[2]]));
+  const get = (m, k, b) => k === 'P1' ? B[m]['P1'][b] : B[m]['P_'+k][b];
+  const dv = (k, b) => { const a = get(m2, k, b), r = get('18/50', k, b); return [a[0]-r[0], Math.hypot(a[1], r[1])]; };
+  const nb = l.bands.length, W = 640, H = 280, ml = 52, mr = 8, mt = 10, mb = 40;
+  let lo = 0, hi = 0; for (let b = 0; b < nb; b++) K.forEach(([k]) => { const [d, e] = dv(k, b); lo = Math.min(lo, d-e); hi = Math.max(hi, d+e); });
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const ys = v => mt + (hi - v) / (hi - lo) * (H - mt - mb);
+  const gw = (W - ml - mr) / nb, bw = Math.min(16, gw / 5.5);
+  const gg = el('g', {class:'gr'}, svg), ax = el('g', {class:'ax'}, svg);
+  niceTicks(lo, hi, 5).forEach(v => { el('line', {x1:ml, x2:W-mr, y1:ys(v), y2:ys(v)}, gg);
+    const t = el('text', {x:ml-6, y:ys(v)+4, 'text-anchor':'end'}, ax); t.textContent = (v > 0 ? '+' : '') + v; });
+  el('line', {x1:ml, x2:W-mr, y1:ys(0), y2:ys(0), stroke:css('--fg-muted'), 'stroke-width':1}, svg);
+  const yl = el('text', {x:12, y:(mt+H-mb)/2, 'text-anchor':'middle', transform:`rotate(-90 12 ${(mt+H-mb)/2})`}, ax); yl.textContent = 'Δ hit rate [MHz]';
+  for (let b = 0; b < nb; b++) {
+    const [e0, e1] = l.bands[b], cx = ml + gw * (b + 0.5);
+    const t = el('text', {x:cx, y:H-mb+16, 'text-anchor':'middle'}, ax); t.textContent = `${e0}–${e1 > 1000 ? 1000 : e1}`;
+    if (b === 0) { const u = el('text', {x:(ml+W-mr)/2, y:H-4, 'text-anchor':'middle'}, ax); u.textContent = 'photon energy band [keV]'; }
+    K.forEach(([k, lab, c], j) => {
+      const [d, e] = dv(k, b), x = cx + (j - 1.5) * (bw + 3) - bw/2;
+      if (k === 'P1') {
+        el('line', {x1:x+bw/2, x2:x+bw/2, y1:ys(d-e), y2:ys(d+e), stroke:css(c), 'stroke-width':1.5}, svg);
+        el('circle', {cx:x+bw/2, cy:ys(d), r:4.5, fill:css(c), stroke:css('--bg-elev'), 'stroke-width':2}, svg);
+      } else {
+        const y0 = ys(Math.max(d, 0)), y1 = ys(Math.min(d, 0));
+        el('rect', {x, y:y0, width:bw, height:Math.max(y1 - y0, 0.8), rx:2, fill:css(c)}, svg);
+        el('line', {x1:x+bw/2, x2:x+bw/2, y1:ys(d-e), y2:ys(d+e), stroke:css('--fg-muted'), 'stroke-width':1}, svg);
+      }
+    });
+    const hit = el('rect', {x:cx-gw/2, y:mt, width:gw, height:H-mt-mb, fill:'transparent'}, svg);
+    hit.addEventListener('mousemove', ev => {
+      const rows = K.map(([k, lab, c]) => { const [d, e] = dv(k, b), r0 = get('18/50', k, b)[0];
+        return `<tr><td>${sw(c)}${lab}</td><td class="n">${fmt(r0,2)}</td><td class="n"><b>${d>=0?'+':''}${fmt(d,2)} ± ${fmt(e,2)}</b></td></tr>`; }).join('');
+      tipAt(fig, `<div>${e0}–${Math.min(e1,1000)} keV · ${l.layer}</div><table style="display:table;width:auto;font-size:.78rem"><tr><th></th><th class="n">18/50 [MHz]</th><th class="n">change</th></tr>${rows}</table>`, ev.clientX, ev.clientY); });
+    hit.addEventListener('mouseleave', () => tipOff(fig));
+  }
+}
+
+function drawTable(){
+  const t = document.getElementById('t-main');
+  let s = '<tr><th>layer</th><th>mesh</th><th class="n">total [MHz]</th><th class="n">ratio to 18/50</th><th class="n">steel</th><th class="n">copper</th><th class="n">gas</th><th class="n">other</th></tr>';
+  D.layers.forEach(l => MESHES.forEach(m => { const f = l.folded[m], r = l.ratio[m];
+    s += `<tr><td>${l.layer}</td><td>${LAB[m]}</td><td class="n">${fmt(f.P1[0])} ± ${fmt(f.P1[1])}</td><td class="n">${m === '18/50' ? '1' : fmt(r[0],4)+' ± '+fmt(r[1],4)}</td>`
+      + `<td class="n">${fmt(f['P_mesh steel'][0])}</td><td class="n">${fmt(f['P_pad copper'][0])}</td><td class="n">${fmt(f.P_gas[0])}</td><td class="n">${fmt(f['P_drift cathode'][0]+f.P_other[0])}</td></tr>`; }));
+  t.innerHTML = s;
+}
+
+// ---------- cartoon ----------
+function drawCartoon(){
+  const svg = document.getElementById('cartoon'); svg.innerHTML = '';
+  const f = D.layers[0].folded;
+  const panel = (ox, pitch, title, m) => {
+    const g = el('g', {transform:`translate(${ox},0)`}, svg);
+    const W = 310, yMesh = 175, yPad = 252, r = 18*0.62/2;
+    el('rect', {x:0, y:28, width:W, height:yMesh-r-28, fill:css('--gasfill'), rx:6}, g);
+    const tt = el('text', {x:W/2, y:18, 'text-anchor':'middle', style:'font-weight:700;font-size:13px;fill:var(--ink)'}, g); tt.textContent = title;
+    const dg = el('text', {x:8, y:46, class:'small'}, g); dg.textContent = 'drift gas (3.96 mm)';
+    const ag = el('text', {x:8, y:yPad-10, class:'small'}, g); ag.textContent = 'amplification gap (150 µm)';
+    el('rect', {x:0, y:yPad, width:W, height:16, fill:css('--pad'), rx:2}, g);
+    const pt = el('text', {x:W-8, y:yPad+12, 'text-anchor':'end', style:'font-size:10.5px;fill:#fff;font-weight:600'}, g); pt.textContent = 'copper pad';
+    for (let x = pitch/2; x < W; x += pitch) el('circle', {cx:x, cy:yMesh, r, fill:css('--wire')}, g);
+    const mt = el('text', {x:W-8, y:yMesh-14, 'text-anchor':'end', class:'small'}, g); mt.textContent = 'steel mesh wires';
+    // photons
+    const wav = (x0, y0, x1, y1) => { let d = `M${x0},${y0}`; const n = 7; for (let i = 1; i <= n; i++) { const t = i/n, xm = x0 + (x1-x0)*t, ym = y0 + (y1-y0)*t;
+      d += ` Q${x0 + (x1-x0)*(t-0.5/n) + (i%2?7:-7)},${y0 + (y1-y0)*(t-0.5/n)} ${xm},${ym}`; } el('path', {d, fill:'none', stroke:css('--fg-muted'), 'stroke-width':1.6}, g); };
+    const arrow = (x0, y0, x1, y1, c) => { el('line', {x1:x0, y1:y0, x2:x1, y2:y1, stroke:css(c), 'stroke-width':2.2}, g);
+      const a = Math.atan2(y1-y0, x1-x0), L = 8; el('path', {d:`M${x1},${y1} L${x1-L*Math.cos(a-0.45)},${y1-L*Math.sin(a-0.45)} L${x1-L*Math.cos(a+0.45)},${y1-L*Math.sin(a+0.45)} Z`, fill:css(c)}, g);
+      el('circle', {cx:x0, cy:y0, r:3, fill:css(c)}, g); };
+    const w1 = pitch*1.5, w2 = pitch*3.5;
+    wav(w1-30, 34, w1-3, yMesh-8); arrow(w1-3, yMesh-8, w1-40, 95, '--s-steel');
+    const hx = pitch*5;  // a hole centre
+    wav(hx+25, 34, hx, yPad-2); arrow(hx, yPad-2, hx-30, 80, '--s-cu');
+    if (pitch > 50) { const hx2 = pitch*3; wav(hx2+30, 34, hx2+6, yPad-2); arrow(hx2+6, yPad-2, hx2+35, 92, '--s-cu'); }
+    const sv = f[m]['P_mesh steel'][0], cv = f[m]['P_pad copper'][0];
+    const l1 = el('text', {x:8, y:yPad+40, style:'font-size:12px;font-weight:600;fill:var(--ink)'}, g); l1.innerHTML = `<tspan fill="${css('--s-steel')}">●</tspan> steel e⁻: ${fmt(sv,1)} MHz`;
+    const l2 = el('text', {x:8, y:yPad+58, style:'font-size:12px;font-weight:600;fill:var(--ink)'}, g); l2.innerHTML = `<tspan fill="${css('--s-cu')}">●</tspan> copper e⁻: ${fmt(cv,1)} MHz`;
+    const l3 = el('text', {x:8, y:yPad+76, class:'small'}, g); l3.textContent = `steel + copper: ${fmt(sv+cv,1)} MHz`;
+  };
+  panel(0, 68*0.62, '18/50: more steel, smaller holes', '18/50');
+  panel(330, 78*0.62, '18/60: less steel, bigger holes', '18/60');
+}
+
+function render(){ syncCtl(); drawOrigin(); drawFlux(); drawInc(); drawHits(); }
+drawCartoon(); drawTable(); render();
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { drawCartoon(); render(); }, 150); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawCartoon(); render(); });
+})();
+</script>
+</body>
+</html>

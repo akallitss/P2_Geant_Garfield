@@ -1,0 +1,154 @@
+  18/50         5.0 keV    0 deg  N=4.00e+06  P1=5.1646e-02  files=2
+  18/50         8.0 keV    0 deg  N=4.00e+06  P1=5.7083e-02  files=2
+  18/50        10.0 keV    0 deg  N=2.00e+06  P1=4.3780e-02  files=1
+  18/50        10.0 keV   20 deg  N=4.00e+06  P1=4.5576e-02  files=2
+  18/50        10.0 keV   40 deg  N=4.00e+06  P1=5.1630e-02  files=2
+  18/50        10.0 keV   60 deg  N=4.00e+06  P1=6.5405e-02  files=2
+  18/50        15.0 keV    0 deg  N=2.00e+06  P1=2.0494e-02  files=1
+  18/50        20.0 keV    0 deg  N=2.00e+06  P1=1.1935e-02  files=1
+  18/50        20.0 keV   20 deg  N=4.00e+06  P1=1.2642e-02  files=2
+  18/50        20.0 keV   40 deg  N=4.00e+06  P1=1.5105e-02  files=2
+  18/50        20.0 keV   60 deg  N=4.00e+06  P1=2.1930e-02  files=2
+  18/50        30.0 keV    0 deg  N=2.00e+06  P1=5.4370e-03  files=1
+  18/50        30.0 keV   20 deg  N=4.00e+06  P1=5.7998e-03  files=2
+  18/50        30.0 keV   40 deg  N=4.00e+06  P1=7.1790e-03  files=2
+  18/50        30.0 keV   60 deg  N=4.00e+06  P1=1.1007e-02  files=2
+  18/50        40.0 keV    0 deg  N=4.00e+07  P1=3.2359e-03  files=20
+  18/50        40.0 keV   20 deg  N=1.00e+07  P1=3.4363e-03  files=5
+  18/50        40.0 keV   40 deg  N=1.00e+07  P1=4.3310e-03  files=5
+  18/50        40.0 keV   60 deg  N=1.00e+07  P1=6.8444e-03  files=5
+  18/50        50.0 keV    0 deg  N=4.00e+07  P1=2.1948e-03  files=20
+  18/50        60.0 keV    0 deg  N=4.00e+07  P1=1.6558e-03  files=20
+  18/50        60.0 keV   20 deg  N=1.00e+07  P1=1.7731e-03  files=5
+  18/50        60.0 keV   40 deg  N=1.00e+07  P1=2.2093e-03  files=5
+  18/50        60.0 keV   60 deg  N=1.00e+07  P1=3.6321e-03  files=5
+  18/50        80.0 keV    0 deg  N=4.00e+07  P1=1.0990e-03  files=20
+  18/50        80.0 keV   20 deg  N=1.00e+07  P1=1.1789e-03  files=5
+  18/50        80.0 keV   40 deg  N=1.00e+07  P1=1.5305e-03  files=5
+  18/50        80.0 keV   60 deg  N=1.00e+07  P1=2.4786e-03  files=5
+  18/50       100.0 keV    0 deg  N=4.00e+07  P1=8.3940e-04  files=20
+  18/50       100.0 keV   20 deg  N=1.00e+07  P1=8.9880e-04  files=5
+  18/50       100.0 keV   40 deg  N=1.00e+07  P1=1.1432e-03  files=5
+  18/50       100.0 keV   60 deg  N=1.00e+07  P1=1.9005e-03  files=5
+  18/50       150.0 keV    0 deg  N=4.00e+07  P1=5.9610e-04  files=20
+  18/50       150.0 keV   20 deg  N=1.00e+07  P1=6.4870e-04  files=5
+  18/50       150.0 keV   40 deg  N=1.00e+07  P1=8.1300e-04  files=5
+  18/50       150.0 keV   60 deg  N=1.00e+07  P1=1.2863e-03  files=5
+  18/50       200.0 keV    0 deg  N=1.00e+07  P1=6.1360e-04  files=5
+  18/50       200.0 keV   20 deg  N=1.00e+07  P1=6.4470e-04  files=5
+  18/50       200.0 keV   40 deg  N=1.00e+07  P1=7.8410e-04  files=5
+  18/50       200.0 keV   60 deg  N=1.00e+07  P1=1.1712e-03  files=5
+  18/50       300.0 keV    0 deg  N=1.00e+07  P1=9.6950e-04  files=5
+  18/50       300.0 keV   20 deg  N=1.00e+07  P1=9.8390e-04  files=5
+  18/50       300.0 keV   40 deg  N=1.00e+07  P1=1.1637e-03  files=5
+  18/50       300.0 keV   60 deg  N=1.00e+07  P1=1.6562e-03  files=5
+  18/50       500.0 keV    0 deg  N=4.00e+06  P1=1.3535e-03  files=2
+  18/50      1000.0 keV    0 deg  N=4.00e+06  P1=1.3200e-03  files=2
+  18/60         5.0 keV    0 deg  N=4.00e+06  P1=5.1934e-02  files=2
+  18/60         8.0 keV    0 deg  N=4.00e+06  P1=5.6712e-02  files=2
+  18/60        10.0 keV    0 deg  N=2.00e+06  P1=4.3969e-02  files=1
+  18/60        10.0 keV   20 deg  N=4.00e+06  P1=4.5642e-02  files=2
+  18/60        10.0 keV   40 deg  N=4.00e+06  P1=5.1836e-02  files=2
+  18/60        10.0 keV   60 deg  N=4.00e+06  P1=6.5655e-02  files=2
+  18/60        15.0 keV    0 deg  N=2.00e+06  P1=2.0789e-02  files=1
+  18/60        20.0 keV    0 deg  N=2.00e+06  P1=1.1853e-02  files=1
+  18/60        20.0 keV   20 deg  N=4.00e+06  P1=1.2694e-02  files=2
+  18/60        20.0 keV   40 deg  N=4.00e+06  P1=1.5243e-02  files=2
+  18/60        20.0 keV   60 deg  N=4.00e+06  P1=2.2033e-02  files=2
+  18/60        30.0 keV    0 deg  N=2.00e+06  P1=5.5060e-03  files=1
+  18/60        30.0 keV   20 deg  N=4.00e+06  P1=5.7435e-03  files=2
+  18/60        30.0 keV   40 deg  N=4.00e+06  P1=7.1883e-03  files=2
+  18/60        30.0 keV   60 deg  N=4.00e+06  P1=1.0957e-02  files=2
+  18/60        40.0 keV    0 deg  N=4.00e+07  P1=3.2391e-03  files=20
+  18/60        40.0 keV   20 deg  N=1.00e+07  P1=3.4638e-03  files=5
+  18/60        40.0 keV   40 deg  N=1.00e+07  P1=4.3002e-03  files=5
+  18/60        40.0 keV   60 deg  N=1.00e+07  P1=6.8107e-03  files=5
+  18/60        50.0 keV    0 deg  N=4.00e+07  P1=2.2160e-03  files=20
+  18/60        60.0 keV    0 deg  N=4.00e+07  P1=1.6523e-03  files=20
+  18/60        60.0 keV   20 deg  N=1.00e+07  P1=1.7720e-03  files=5
+  18/60        60.0 keV   40 deg  N=1.00e+07  P1=2.2556e-03  files=5
+  18/60        60.0 keV   60 deg  N=1.00e+07  P1=3.6597e-03  files=5
+  18/60        80.0 keV    0 deg  N=4.00e+07  P1=1.0940e-03  files=20
+  18/60        80.0 keV   20 deg  N=1.00e+07  P1=1.1664e-03  files=5
+  18/60        80.0 keV   40 deg  N=1.00e+07  P1=1.5105e-03  files=5
+  18/60        80.0 keV   60 deg  N=1.00e+07  P1=2.4952e-03  files=5
+  18/60       100.0 keV    0 deg  N=4.00e+07  P1=8.3577e-04  files=20
+  18/60       100.0 keV   20 deg  N=1.00e+07  P1=9.1090e-04  files=5
+  18/60       100.0 keV   40 deg  N=1.00e+07  P1=1.1566e-03  files=5
+  18/60       100.0 keV   60 deg  N=1.00e+07  P1=1.9046e-03  files=5
+  18/60       150.0 keV    0 deg  N=4.00e+07  P1=6.0045e-04  files=20
+  18/60       150.0 keV   20 deg  N=1.00e+07  P1=6.3930e-04  files=5
+  18/60       150.0 keV   40 deg  N=1.00e+07  P1=7.9750e-04  files=5
+  18/60       150.0 keV   60 deg  N=1.00e+07  P1=1.2874e-03  files=5
+  18/60       200.0 keV    0 deg  N=1.00e+07  P1=5.9620e-04  files=5
+  18/60       200.0 keV   20 deg  N=1.00e+07  P1=6.3630e-04  files=5
+  18/60       200.0 keV   40 deg  N=1.00e+07  P1=7.7490e-04  files=5
+  18/60       200.0 keV   60 deg  N=1.00e+07  P1=1.1766e-03  files=5
+  18/60       300.0 keV    0 deg  N=1.00e+07  P1=9.6050e-04  files=5
+  18/60       300.0 keV   20 deg  N=1.00e+07  P1=9.9410e-04  files=5
+  18/60       300.0 keV   40 deg  N=1.00e+07  P1=1.1540e-03  files=5
+  18/60       300.0 keV   60 deg  N=1.00e+07  P1=1.6037e-03  files=5
+  18/60       500.0 keV    0 deg  N=4.00e+06  P1=1.3130e-03  files=2
+  18/60      1000.0 keV    0 deg  N=4.00e+06  P1=1.2925e-03  files=2
+  no steel      5.0 keV    0 deg  N=4.00e+06  P1=5.2084e-02  files=2
+  no steel      8.0 keV    0 deg  N=4.00e+06  P1=5.0727e-02  files=2
+  no steel     10.0 keV    0 deg  N=2.00e+06  P1=5.0160e-02  files=1
+  no steel     10.0 keV   20 deg  N=4.00e+06  P1=5.1879e-02  files=2
+  no steel     10.0 keV   40 deg  N=4.00e+06  P1=5.8389e-02  files=2
+  no steel     10.0 keV   60 deg  N=4.00e+06  P1=7.3247e-02  files=2
+  no steel     15.0 keV    0 deg  N=2.00e+06  P1=2.3543e-02  files=1
+  no steel     20.0 keV    0 deg  N=2.00e+06  P1=1.3029e-02  files=1
+  no steel     20.0 keV   20 deg  N=4.00e+06  P1=1.3813e-02  files=2
+  no steel     20.0 keV   40 deg  N=4.00e+06  P1=1.6740e-02  files=2
+  no steel     20.0 keV   60 deg  N=4.00e+06  P1=2.4452e-02  files=2
+  no steel     30.0 keV    0 deg  N=2.00e+06  P1=5.4370e-03  files=1
+  no steel     30.0 keV   20 deg  N=4.00e+06  P1=5.9228e-03  files=2
+  no steel     30.0 keV   40 deg  N=4.00e+06  P1=7.4072e-03  files=2
+  no steel     30.0 keV   60 deg  N=4.00e+06  P1=1.1373e-02  files=2
+  no steel     40.0 keV    0 deg  N=4.00e+07  P1=3.0751e-03  files=20
+  no steel     40.0 keV   20 deg  N=1.00e+07  P1=3.2667e-03  files=5
+  no steel     40.0 keV   40 deg  N=1.00e+07  P1=4.1398e-03  files=5
+  no steel     40.0 keV   60 deg  N=1.00e+07  P1=6.6197e-03  files=5
+  no steel     50.0 keV    0 deg  N=4.00e+07  P1=2.0040e-03  files=20
+  no steel     60.0 keV    0 deg  N=4.00e+07  P1=1.4596e-03  files=20
+  no steel     60.0 keV   20 deg  N=1.00e+07  P1=1.5889e-03  files=5
+  no steel     60.0 keV   40 deg  N=1.00e+07  P1=2.0151e-03  files=5
+  no steel     60.0 keV   60 deg  N=1.00e+07  P1=3.3548e-03  files=5
+  no steel     80.0 keV    0 deg  N=4.00e+07  P1=9.4372e-04  files=20
+  no steel     80.0 keV   20 deg  N=1.00e+07  P1=1.0133e-03  files=5
+  no steel     80.0 keV   40 deg  N=1.00e+07  P1=1.3303e-03  files=5
+  no steel     80.0 keV   60 deg  N=1.00e+07  P1=2.2214e-03  files=5
+  no steel    100.0 keV    0 deg  N=4.00e+07  P1=7.2095e-04  files=20
+  no steel    100.0 keV   20 deg  N=1.00e+07  P1=7.9720e-04  files=5
+  no steel    100.0 keV   40 deg  N=1.00e+07  P1=1.0068e-03  files=5
+  no steel    100.0 keV   60 deg  N=1.00e+07  P1=1.7192e-03  files=5
+  no steel    150.0 keV    0 deg  N=4.00e+07  P1=5.2810e-04  files=20
+  no steel    150.0 keV   20 deg  N=1.00e+07  P1=5.7710e-04  files=5
+  no steel    150.0 keV   40 deg  N=1.00e+07  P1=7.1930e-04  files=5
+  no steel    150.0 keV   60 deg  N=1.00e+07  P1=1.1735e-03  files=5
+  no steel    200.0 keV    0 deg  N=1.00e+07  P1=5.5180e-04  files=5
+  no steel    200.0 keV   20 deg  N=1.00e+07  P1=5.7230e-04  files=5
+  no steel    200.0 keV   40 deg  N=1.00e+07  P1=6.9430e-04  files=5
+  no steel    200.0 keV   60 deg  N=1.00e+07  P1=1.0661e-03  files=5
+  no steel    300.0 keV    0 deg  N=1.00e+07  P1=8.8250e-04  files=5
+  no steel    300.0 keV   20 deg  N=1.00e+07  P1=9.1130e-04  files=5
+  no steel    300.0 keV   40 deg  N=1.00e+07  P1=1.0525e-03  files=5
+  no steel    300.0 keV   60 deg  N=1.00e+07  P1=1.4936e-03  files=5
+  no steel    500.0 keV    0 deg  N=4.00e+06  P1=1.2798e-03  files=2
+  no steel   1000.0 keV    0 deg  N=4.00e+06  P1=1.2585e-03  files=2
+MM0 18/50     n>=1  109.63 ± 0.31 MHz ratio 1.0000 ± 0.0000 | mesh steel 36.48 pad copper 23.33 gas 41.25 drift cathode 6.06 other 1.27
+MM0 18/60     n>=1  110.12 ± 0.28 MHz ratio 1.0045 ± 0.0039 | mesh steel 33.67 pad copper 26.32 gas 41.60 drift cathode 6.04 other 1.33
+MM0 no steel  n>=1  110.26 ± 0.27 MHz ratio 1.0058 ± 0.0038 | mesh steel 0.10 pad copper 59.85 gas 41.93 drift cathode 6.28 other 1.11
+MM1 18/50     n>=1   52.75 ± 0.17 MHz ratio 1.0000 ± 0.0000 | mesh steel 21.51 pad copper 15.69 gas 10.39 drift cathode 3.88 other 0.93
+MM1 18/60     n>=1   52.66 ± 0.19 MHz ratio 0.9984 ± 0.0048 | mesh steel 19.83 pad copper 17.32 gas 10.34 drift cathode 3.89 other 0.95
+MM1 no steel  n>=1   47.67 ± 0.17 MHz ratio 0.9037 ± 0.0043 | mesh steel 0.02 pad copper 32.09 gas 10.45 drift cathode 3.94 other 0.91
+MM2 18/50     n>=1   43.24 ± 0.15 MHz ratio 1.0000 ± 0.0000 | mesh steel 17.53 pad copper 12.79 gas 8.40 drift cathode 3.38 other 0.83
+MM2 18/60     n>=1   43.16 ± 0.14 MHz ratio 0.9982 ± 0.0046 | mesh steel 16.16 pad copper 14.11 gas 8.35 drift cathode 3.38 other 0.85
+MM2 no steel  n>=1   38.97 ± 0.14 MHz ratio 0.9013 ± 0.0044 | mesh steel 0.02 pad copper 26.02 gas 8.45 drift cathode 3.42 other 0.82
+  [angle linear in 1/cos] MM0 18/50     108.00 ratio 1.0000
+  [angle linear in 1/cos] MM0 18/60     108.46 ratio 1.0043
+  [angle linear in 1/cos] MM0 no steel  108.60 ratio 1.0055
+  [normal incidence only] MM0 18/50     95.02 ratio 1.0000
+  [normal incidence only] MM0 18/60     95.30 ratio 1.0029
+  [normal incidence only] MM0 no steel  95.60 ratio 1.0061
+problems: 0
