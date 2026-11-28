@@ -475,11 +475,13 @@ def figures(a, data, rows, band_rows, meshes, gases, energies, get):
 
         # ── figure 2: n spectrum per thrown photon at 60 keV + electrons ────
         fig, axs = plt.subplots(1, 2, figsize=(12, 4.8))
-        bins = np.arange(0.5, 121, 2)
+        bins = np.logspace(0, np.log10(4000), 41)
+        show = {(18.0, 50.0, "slab"), (18.0, 60.0, "slab"), (18.0, 1e6, "slab"),
+                (18.0, 50.0, "wires"), (18.0, 60.0, "wires")}
         e60 = 60.0 if 60.0 in energies else (energies[len(energies) // 2] if energies else None)
         for c, m in zip(cols, meshes):
             r = data.get((gas0, "gamma", e60, m))
-            if r is not None:
+            if r is not None and m in show:
                 n = r["nPrimDrift"]
                 axs[0].hist(n[n >= 1], bins=bins, weights=np.full((n >= 1).sum(), 1e6 / r["thrown"]),
                             histtype="step", color=c, label=mesh_name(*m))
@@ -487,9 +489,9 @@ def figures(a, data, rows, band_rows, meshes, gases, energies, get):
             if r is not None:
                 axs[1].hist(r["nPrimDrift"], bins=np.arange(-0.5, 200, 2), density=True,
                             histtype="step", color=c, label=mesh_name(*m))
-        axs[0].set_yscale("log")
+        axs[0].set_xscale("log")
         axs[0].set_xlabel("primary electrons in the drift gas")
-        axs[0].set_ylabel("events per 2 electrons per 10⁶ photons")
+        axs[0].set_ylabel("events per bin per 10⁶ photons")
         axs[0].set_title(f"photons {e60:g} keV, {LABEL.get(gas0, gas0)}")
         axs[1].set_xlabel("primary electrons in the drift gas")
         axs[1].set_ylabel("fraction per 2 electrons")
