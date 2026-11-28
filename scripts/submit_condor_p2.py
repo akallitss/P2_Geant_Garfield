@@ -163,6 +163,10 @@ def parse_args():
     p.add_argument("--energies", type=float, nargs="+", default=None,
                    metavar="MEV",
                    help="Replace the energy list of --scan electron/photon/muon [MeV]")
+    p.add_argument("--thetas", type=float, nargs="+", default=[0.0],
+                   metavar="DEG",
+                   help="With --energies: beam tilts from the wedge normal "
+                        "[deg], one run point per (energy, theta)  (default: 0)")
     p.add_argument("--repeat", type=int, default=1,
                    help="Jobs per run point, each with its own seed; tags get "
                         "_j<k>. Pool them only after checking geometryHash")
@@ -276,8 +280,9 @@ def build_jobs(args):
         part = {"electron": "electron", "photon": "gamma", "muon": "muon"}[args.scan]
         for gas in args.gases:
             for e in args.energies:
-                jobs.append((gas, part, float(e), args.drift_gap, 0.0,
-                             n_for(part, e)))
+                for th in args.thetas:
+                    jobs.append((gas, part, float(e), args.drift_gap, float(th),
+                                 n_for(part, e)))
         return jobs
 
     want = ({"electron", "photon", "angle", "gap", "muon"}
