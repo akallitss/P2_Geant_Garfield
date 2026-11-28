@@ -1,0 +1,11 @@
+# HTCondor: one Garfield job of the mesh scan (DAG node of meshscan.dag, VARS
+# cell / gas / out / name / nt / seed / nth / gain). See run_meshscan.sh.
+executable     = scripts/garfield/run_meshscan.sh
+output         = condor_meshscan/$(name).out
+error          = condor_meshscan/$(name).err
+log            = condor_meshscan/meshscan.log
+request_memory = 6 GB
++JobFlavour    = "workday"
+environment    = "P2_REPO=/afs/cern.ch/user/a/akallits/P2_Geant_Garfield"
+arguments      = $(cell) /eos/user/a/akallits/p2_sim/gas_tables/$(gas).gas $(out) $(nt) $(seed) $(nth) $(gain)
+queue
