@@ -50,6 +50,11 @@ void PrintUsage() {
     std::cerr << "                      1 normally, up to 3 this production  (default: 1)\n";
     std::cerr << "  --bulge-front <mm>  Front window overpressure sag  (default: 10)\n";
     std::cerr << "  --bulge-back <mm>   Back window overpressure sag  (default: 10)\n";
+    std::cerr << "  --mesh-wire <um>    Woven-mesh wire diameter  (default: 18)\n";
+    std::cerr << "  --mesh-open <um>    Woven-mesh opening, pitch = wire + opening  (default: 45;\n";
+    std::cerr << "                      measured mesh is 18/50). Built as a 2*wire slab of\n";
+    std::cerr << "                      steel at density x pi*wire/(4*pitch); a huge opening\n";
+    std::cerr << "                      (e.g. 1e6) leaves the slab but removes its steel\n";
     std::cerr << "  --pillars <set>     Mesh-support pillars: saclay (V1 mask, det1-det4),\n";
     std::cerr << "                      cern (det5), none  (default: saclay)\n";
     std::cerr << "  --gun-x <mm>        Beam aim x [gerber coords]  (default: 302.49)\n";
@@ -146,6 +151,8 @@ int main(int argc, char** argv) {
         else if (arg == "--back-gap"    && i+1<argc) config.p2_back_gap_mm    = std::stod(argv[++i]);
         else if (arg == "--bulge-front" && i+1<argc) config.p2_bulge_front_mm = std::stod(argv[++i]);
         else if (arg == "--bulge-back"  && i+1<argc) config.p2_bulge_back_mm  = std::stod(argv[++i]);
+        else if (arg == "--mesh-wire"   && i+1<argc) config.p2_mesh_wire_um   = std::stod(argv[++i]);
+        else if (arg == "--mesh-open"   && i+1<argc) config.p2_mesh_open_um   = std::stod(argv[++i]);
         else if (arg == "--pillars"     && i+1<argc) {
             config.p2_pillars = argv[++i];
             if (config.p2_pillars != "saclay" && config.p2_pillars != "cern" &&
@@ -174,6 +181,10 @@ int main(int argc, char** argv) {
     // dump after the full geometry had already been built and printed.
     if (!gas::Exists(config.gas)) {
         std::cerr << "Unknown gas: " << config.gas << "\n" << gas::ListMixtures();
+        return 1;
+    }
+    if (config.p2_mesh_wire_um <= 0.0 || config.p2_mesh_open_um <= 0.0) {
+        std::cerr << "--mesh-wire and --mesh-open must be > 0 um\n";
         return 1;
     }
     if (config.p2_gun_theta_deg < 0.0 || config.p2_gun_theta_deg >= 90.0) {
@@ -235,6 +246,8 @@ int main(int argc, char** argv) {
     if (config.mode == SimMode::kP2Wedge) {
         std::cout << "  Drift gap      : " << config.p2_drift_mm << " mm\n";
         std::cout << "  Amp gap        : " << config.p2_amp_um << " um\n";
+        std::cout << "  Mesh           : " << config.p2_mesh_wire_um << " um wire / "
+                  << config.p2_mesh_open_um << " um opening\n";
         std::cout << "  Pillars        : " << config.p2_pillars << "\n";
         std::cout << "  Gun aim (x,y)  : (" << config.p2_gun_x_mm << ", "
                   << config.p2_gun_y_mm << ") mm\n";

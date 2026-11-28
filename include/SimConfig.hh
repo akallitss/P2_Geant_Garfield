@@ -73,7 +73,8 @@ struct SimConfig {
     double p2_mesh_wire_um   = 18.0;   // woven SS mesh 45/18: wire diameter and
     double p2_mesh_open_um   = 45.0;   //   opening, pitch 63 um (Alexandra 2026-10-06;
                                        //   supersedes "48x19"). Modelled as a 2*wire slab
-                                       //   of effective-density steel
+                                       //   of effective-density steel.
+                                       //   mm_sim --mesh-wire / --mesh-open
     double p2_front_gap_mm   = 3.950;  // outer window -> drift foil = frame top (8.0) -
                                        // ledge (4.0) - foil (0.050), P2_Frame_V2.0.stp
     double p2_cath_gap_mm    = 0.0;    // 0 = ONE drift-cathode foil (2026-10-06).

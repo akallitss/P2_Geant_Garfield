@@ -150,6 +150,21 @@ def parse_args():
     p.add_argument("--drift-gap", type=float, default=3.964,
                    help="Drift gas [mm] for non-gap scans (default: 3.964, "
                         "the 4 mm frame)")
+    p.add_argument("--mesh-wire", type=float, default=None,
+                   help="Woven-mesh wire diameter [um] passed to mm_sim "
+                        "(default: mm_sim's own, 18)")
+    p.add_argument("--mesh-open", type=float, default=None,
+                   help="Woven-mesh opening [um] passed to mm_sim "
+                        "(default: mm_sim's own, 45). Either mesh option adds "
+                        "_mesh<wire>x<open> to the tags")
+    p.add_argument("--energies", type=float, nargs="+", default=None,
+                   metavar="MEV",
+                   help="Replace the energy list of --scan electron/photon/muon [MeV]")
+    p.add_argument("--repeat", type=int, default=1,
+                   help="Jobs per run point, each with its own seed; tags get "
+                        "_j<k>. Pool them only after checking geometryHash")
+    p.add_argument("--priority", type=int, default=0,
+                   help="HTCondor job priority within your own jobs")
     p.add_argument("--beam-spread", type=float, default=RING_PITCH_MM,
                    help=f"Impact-point spread [mm] (default: {RING_PITCH_MM}, "
                         f"one ring pitch). 0 = pencil beam; only use 0 if you "
@@ -254,6 +269,14 @@ def build_jobs(args):
                          n_for("muon", MUON_ENERGY_MEV)))
         return jobs
 
+    if args.energies and args.scan in ("electron", "photon", "muon"):
+        part = {"electron": "electron", "photon": "gamma", "muon": "muon"}[args.scan]
+        for gas in args.gases:
+            for e in args.energies:
+                jobs.append((gas, part, float(e), args.drift_gap, 0.0,
+                             n_for(part, e)))
+        return jobs
+
     want = ({"electron", "photon", "angle", "gap", "muon"}
             if args.scan == "all" else {args.scan})
 
@@ -346,8 +369,23 @@ def write_wrapper(job_dir: Path, exe: str, setup: str, physics: str) -> Path:
     return wrapper
 
 
+def mesh_flags(args):
+    """mm_sim mesh options and the tag suffix that goes with them."""
+    if args.mesh_wire is None and args.mesh_open is None:
+        return "", ""
+    flags, w, o = "", args.mesh_wire, args.mesh_open
+    if w is not None:
+        flags += f" --mesh-wire {w:g}"
+    if o is not None:
+        flags += f" --mesh-open {o:g}"
+    sfx = (f"_mesh{'def' if w is None else f'{w:g}'}x"
+           f"{'def' if o is None else f'{o:g}'}").replace(".", "p")
+    return flags.strip(), sfx
+
+
 def write_submit(job_dir: Path, wrapper: Path, jobs, outdir: Path,
-                 flavour: str, spread: float, seed0: int) -> Path:
+                 flavour: str, spread: float, seed0: int,
+                 suffix: str = "", repeat: int = 1, priority: int = 0) -> Path:
     submit_file = job_dir / "p2_campaign.sub"
     log_dir = job_dir / "logs"
     log_dir.mkdir(exist_ok=True, parents=True)
@@ -364,6 +402,7 @@ def write_submit(job_dir: Path, wrapper: Path, jobs, outdir: Path,
         "should_transfer_files = YES",
         "when_to_transfer_output = ON_EXIT",
         'requirements          = (OpSysAndVer =?= "AlmaLinux9")',
+        f"priority              = {priority}",
         "",
         "arguments             = $(gas) $(particle) $(energy) $(nevents) "
         "$(outfile) $(seed) $(gap) $(theta) $(spread) $(skipempty)",
@@ -374,8 +413,11 @@ def write_submit(job_dir: Path, wrapper: Path, jobs, outdir: Path,
 
     rng = random.Random(seed0)
     rows = []
-    for (gas, particle, energy, gap, theta, nev) in jobs:
-        tag = make_tag(gas, particle, energy, gap, theta)
+    expanded = [(j, k) for j in jobs for k in range(repeat)]
+    for ((gas, particle, energy, gap, theta, nev), k) in expanded:
+        tag = make_tag(gas, particle, energy, gap, theta) + suffix
+        if repeat > 1:
+            tag += f"_j{k:03d}"
         outfile = outdir / tag
         seed = rng.randint(1, 2**31 - 1)
         skipempty = 1 if particle == "gamma" else 0
@@ -410,6 +452,8 @@ def write_manifest(job_dir: Path, rows, args, exe):
         dict(scan=args.scan, gases=args.gases, exe=exe, git=git,
              drift_gap_mm=args.drift_gap, beam_spread_mm=args.beam_spread,
              physics=args.physics, mm_sim_physics_flags=PHYSICS[args.physics],
+             mesh_wire_um=args.mesh_wire, mesh_open_um=args.mesh_open,
+             repeat=args.repeat,
              n_jobs=len(rows)), indent=2))
     return csv_path
 
@@ -462,9 +506,12 @@ def main():
     outdir.mkdir(parents=True, exist_ok=True)
     job_dir.mkdir(parents=True, exist_ok=True)
 
-    wrapper = write_wrapper(job_dir, exe, setup, PHYSICS[args.physics])
+    mflags, msuffix = mesh_flags(args)
+    wrapper = write_wrapper(job_dir, exe, setup,
+                            (PHYSICS[args.physics] + " " + mflags).strip())
     submit_file, rows = write_submit(job_dir, wrapper, jobs, outdir,
-                                     args.flavour, args.beam_spread, args.seed)
+                                     args.flavour, args.beam_spread, args.seed,
+                                     msuffix, args.repeat, args.priority)
     manifest = write_manifest(job_dir, rows, args, exe)
 
     total_events = sum(r["nevents"] for r in rows)
@@ -473,6 +520,8 @@ def main():
     print(f"  Jobs         : {len(rows)}")
     print(f"  Total events : {total_events:,}")
     print(f"  Beam spread  : {args.beam_spread} mm")
+    if mflags:
+        print(f"  Mesh         : {mflags}")
     print(f"  Physics      : {args.physics}  ({PHYSICS[args.physics] or 'option4, PIXE on'})")
     print(f"  Executable   : {exe}")
     print(f"  Output       : {outdir}")

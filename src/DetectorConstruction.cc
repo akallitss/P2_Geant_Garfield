@@ -1225,7 +1225,8 @@ G4VPhysicalVolume* DetectorConstruction::ConstructP2() {
     G4cout << "  Mesh           : woven SS "
            << fConfig.p2_mesh_open_um << "/" << fConfig.p2_mesh_wire_um
            << " um -> " << tMesh/um << " um slab, fill "
-           << meshFill << G4endl;
+           << meshFill << ", steel "
+           << matMesh->GetDensity() * tMesh / (mg/cm2) << " mg/cm2" << G4endl;
     G4cout << "  Window bulge   : " << hFront/mm  << " / " << hBack/mm << " mm sag" << G4endl;
     G4cout << "  Pillars        : " << fConfig.p2_pillars << " mask, "
            << nPillars << " placed in the amp gap" << G4endl;
