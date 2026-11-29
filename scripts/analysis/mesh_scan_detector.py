@@ -165,6 +165,10 @@ def load_heed_mip(heed_dir: Path, gas: str, muon: bool):
 # ----------------------------------------------------------------------------
 # Garfield inputs (real CSVs or the placeholder of 2026-11-28)
 # ----------------------------------------------------------------------------
+def _nn(x):
+    return float('nan') if x is None else x
+
+
 def _read_csv(p):
     with open(p) as f:
         return list(csv.DictReader(f))
@@ -267,13 +271,20 @@ class GarfieldTables:
             t50 = self._sweep_T(gas, E)
             return 1.0 - (1.0 - t50) * self._loss_scale[mesh]
         vms = sorted({k[2] for k in self.T if k[0] == mesh and k[1] == gas})
-        vals = []
+        # the 430/470 V cells exist at 625 V/cm only: use the mesh voltages
+        # whose field range covers E (the requested one alone if it does)
+        vals, use = [], []
         for v in vms:
             e, t, _ = np.array(self.T[(mesh, gas, v)]).T
             if not e.min() <= E <= e.max():
-                return float("nan")
+                continue
             vals.append(float(np.interp(E, e, t)))
-        return float(np.interp(vm, vms, vals)) if len(vms) > 1 else vals[0]
+            use.append(v)
+        if not use:
+            return float("nan")
+        if vm in use:
+            return vals[use.index(vm)]
+        return float(np.interp(vm, use, vals)) if len(use) > 1 else vals[0]
 
     def lng(self, mesh, gas, E, vm=VM_NOM):
         if self.placeholder:
@@ -1138,8 +1149,8 @@ def tables_md(st, V, rows, robust, conv):
             L.append(f"| {r['tag']} | {r['mesh']} | {r['G_ref']:.0f} | {r['eff_sameV']:.4f} +- {r['eff_sameV_err']:.4f} | "
                      f"{100 * r['dineff_sameV']:+.2f} +- {100 * r['dineff_sameV_err']:.2f} | "
                      f"{100 * r['dineff_eqG']:+.2f} +- {100 * r['dineff_eqG_err']:.2f} | "
-                     f"{r.get('sigma68_sameV', float('nan')):.2f} / {r.get('sigma68_walkcorr_sameV', float('nan')):.2f} | "
-                     f"{r.get('t_median_sameV', float('nan')):.2f} |")
+                     f"{_nn(r.get('sigma68_sameV')):.2f} / {_nn(r.get('sigma68_walkcorr_sameV')):.2f} | "
+                     f"{_nn(r.get('t_median_sameV')):.2f} |")
         L.append("")
     (st.out / "RESULTS_TABLES.md").write_text("\n".join(L) + "\n")
 
