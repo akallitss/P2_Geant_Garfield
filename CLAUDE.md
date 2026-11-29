@@ -66,3 +66,6 @@ people and to AI assistants working in this repo.
   with a README saying what produced them (script, commit, cluster id).
 - Add a dated entry to the logbook (`docs/logbook/project/`) for each completed step.
 - Slides: white background, black text, Arial, title + bullets, at most one figure.
+- Incidence angle of signal electrons on the wheels: use the 29 Nov 2026 result (median 13°, 5–95 % 8–18°, radial
+  towards the axis; `docs/P2_EXPERIMENT.md` correction block, `P2_basket_analysis/p2_kinematics/`), not the earlier
+  "~10° / scan 0–40° flat" working assumption.

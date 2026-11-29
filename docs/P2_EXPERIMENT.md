@@ -73,6 +73,18 @@ the paper's Q² values exactly):
 
 → **"~100 MeV electrons" confirmed (119–145 MeV).**
 
+> **Correction 29 Nov 2026 — the incidence angle is now computed with the collaboration's field map.**
+> Real map `P2_calc_V2_07T` at B_85 (0.60 T), BASKET geometry `sb_Target_500_Det0_-2700_Diff_300` (drf-gitlab
+> `p2/p2simulation/p2geometry`, branch `basket_geometries`): wheels at z = −2.70 / −3.00 / −3.30 m, lH2 at
+> z = 0.2–0.8 m, coil r = 1.37 m, z = ±1.525 m.
+> - Signal electrons (θ = 140–150°) land on the pads at **median 13° to the wheel normal (5–95 % 8–18°)**: ~17° on the
+>   inner occupied radii, 6–10° at the outer edge.
+> - The angle is radial, towards the beam axis; tangential part ≤ 2.5°.
+> - The wheels sit in 0.03–0.08 T, so neither the 30–40° in-bore value nor the 45–70 mT "~10°" guess below applies
+>   as such.
+> - Source, per-radius table and a weighted event sample: `P2_basket_analysis/p2_kinematics/` (README, `reference/`).
+>   For incidence scans, weight 0°–40° by that distribution instead of treating it as flat.
+
 **Incidence angle** (⚠️ computed): in a uniform 0.6 T solenoid the angle to
 the beam axis is *conserved* at 180°−θ = **30°–40°**, with Larmor radius
 R_L ≈ 380 mm and radial excursions up to 2R_L ≈ 630–920 mm (consistent with
