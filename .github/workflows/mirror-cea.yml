@@ -1,0 +1,48 @@
+# Mirror this GitHub repo to the CEA GitLab project (owned by us):
+#   https://drf-gitlab.cea.fr/p2/p2simulation/P2_Geant_Garfield
+#   GitHub branch X -> GitLab branch X (main -> main), GitHub tag T -> GitLab tag T.
+# GitHub is the source of truth: commit and push to GitHub only, never directly to GitLab.
+# Needs the repo secret CEA_GITLAB_TOKEN: a GitLab *project* access token
+# (role Maintainer, scope write_repository) of that GitLab project.
+# Never force-pushes: if GitLab has diverged the job fails loudly instead of overwriting.
+# Skips with a warning while the secret is unset.
+name: mirror-to-cea-gitlab
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+  workflow_dispatch:
+concurrency:
+  group: mirror-cea
+  cancel-in-progress: false
+jobs:
+  mirror:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push to drf-gitlab (same branch / tag names)
+        env:
+          GL_TOKEN: ${{ secrets.CEA_GITLAB_TOKEN }}
+          GL_REPO: drf-gitlab.cea.fr/p2/p2simulation/P2_Geant_Garfield.git
+        run: |
+          if [ -z "$GL_TOKEN" ]; then
+            echo "::warning::CEA_GITLAB_TOKEN not set, skipping mirror"; exit 0
+          fi
+          url="https://oauth2:${GL_TOKEN}@${GL_REPO}"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            # manual run: push every branch and tag (first sync, or catch-up)
+            git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin \
+              | grep -vx HEAD | sed 's|.*|refs/remotes/origin/&:refs/heads/&|' > "$RUNNER_TEMP/refs"
+            git push "$url" $(cat "$RUNNER_TEMP/refs")
+            git push "$url" --tags
+            exit 0
+          fi
+          case "$GITHUB_REF" in
+            refs/heads/*) git push "$url" "${GITHUB_SHA}:${GITHUB_REF}" ;;
+            refs/tags/*)  git push "$url" "${GITHUB_REF}:${GITHUB_REF}" ;;  # keeps annotated tags
+            *) echo "::error::unexpected ref $GITHUB_REF"; exit 1 ;;
+          esac
