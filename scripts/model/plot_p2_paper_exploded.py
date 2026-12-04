@@ -39,7 +39,10 @@ GROUPS = {"FrontWindow": 0, "DriftCathode": 1, "GasFrame": 1, "DriftGas": 1,
           "GasFrameBack": 4, "BackGas": 4, "BackWindow": 5}
 SKIP = {"FrontGas", "BackGas", "AmpGas", "DriftGas"}
 
-LABEL_FS = 11
+LABEL_FS = 11          # matplotlib size; rescaled in main() so that the text
+                       # prints at --print-fs pt once the figure has its width
+                       # in the paper (--print-width-pt)
+TERMES = "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyretermes-regular.otf"
 LABELS = [  # (text, group, row: +1 above / -1 below)
     ("front window\n(bulged Mylar)", 0, -1),
     ("drift cathode\n+ gas frame", 1, +1),
@@ -127,6 +130,28 @@ def draw_weave(ax, n=3):
 
 
 def main():
+    global LABEL_FS
+    args = parse_args()
+    if os.path.exists(TERMES):  # Times-like, the font of the JINST text
+        from matplotlib import font_manager
+        font_manager.fontManager.addfont(TERMES)
+        plt.rcParams["font.family"] = "TeX Gyre Termes"
+    # Render, measure the cropped width, rescale the font, render again.
+    for _ in range(3):
+        wpx = render(args)
+        printed_scale = args.print_width_pt / (wpx / DPI * 72.0)
+        new = args.print_fs / printed_scale
+        if abs(new - LABEL_FS) < 0.05:
+            break
+        LABEL_FS = new
+    print(f"labels: {LABEL_FS:.2f} pt in the figure = "
+          f"{LABEL_FS * printed_scale:.1f} pt in the paper")
+
+
+DPI = 500  # ~420 dpi once printed at 0.95 textwidth
+
+
+def parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(REPO, "docs", "figures",
                                                   "p2_exploded_paper.png"))
@@ -136,7 +161,15 @@ def main():
     ap.add_argument("--roll", type=float, default=-90)
     ap.add_argument("--explode", type=float, default=420.0)
     ap.add_argument("--zoom", type=float, default=1.15)
-    args = ap.parse_args()
+    ap.add_argument("--print-width-pt", type=float, default=0.95 * 430.2,
+                    help="width of the figure in the paper [pt] "
+                         "(0.95 textwidth of the JINST class)")
+    ap.add_argument("--print-fs", type=float, default=11.0,
+                    help="label size in the paper [pt]")
+    return ap.parse_args()
+
+
+def render(args):
 
     zexag, explode = 4.0, args.explode
     Z = lambda z, g: z * zexag + g * explode
@@ -222,14 +255,17 @@ def main():
                                     shrinkA=3, shrinkB=2))
     # No bbox_inches="tight": it would re-map the figure-fraction label
     # positions. Save the full canvas and crop the white margin instead.
-    fig.savefig(args.out, dpi=250)
+    fig.savefig(args.out, dpi=DPI)
     from PIL import Image, ImageChops
     im = Image.open(args.out).convert("RGB")
     box = ImageChops.difference(im, Image.new("RGB", im.size, "white")).getbbox()
     m = 20
-    im.crop((max(box[0] - m, 0), max(box[1] - m, 0),
-             min(box[2] + m, im.width), min(box[3] + m, im.height))).save(args.out)
+    box = (max(box[0] - m, 0), max(box[1] - m, 0),
+           min(box[2] + m, im.width), min(box[3] + m, im.height))
+    im.crop(box).save(args.out)
+    plt.close(fig)
     print("wrote", args.out)
+    return box[2] - box[0]
 
 
 if __name__ == "__main__":
