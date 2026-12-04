@@ -24,3 +24,6 @@ __pycache__/
 *.wrl
 *.heprep
 G4*.prim
+
+# Local Claude Code instructions (the shared rules live in docs/WORKING_RULES.md)
+CLAUDE.md

@@ -9,7 +9,7 @@ incidence, --skip-empty) and 100 MeV electrons, many jobs per point, written
 by `submit_condor_p2.py --mesh-wire/--mesh-open --repeat` (production
 physics `--physics heed`).
 
-Rules followed (../../CLAUDE.md, docs/OUTPUT_FORMAT.md):
+Rules followed (docs/WORKING_RULES.md, docs/OUTPUT_FORMAT.md):
   * denominator = RunMeta.thrown summed over files, never GetEntries();
   * files pooled only when geometryHash, gitHash, heed=1, pixe=0 agree, and
     gitDirty = 0 (anything else is reported and skipped);

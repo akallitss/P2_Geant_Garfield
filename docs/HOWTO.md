@@ -28,7 +28,8 @@ Do these once, in this order. Nobody else's account or files are needed afterwar
    `$P2_OUT` (`SETUP.md` §3).
 5. **Check:** run every check in `SETUP.md` §4. Do this again whenever you rebuild or move
    to a new machine.
-6. **Optional:** with Claude Code, start it in the repo. It reads `CLAUDE.md` automatically,
+6. **Optional:** with Claude Code, start it in the repo and point it at
+   `docs/WORKING_RULES.md` (e.g. a local, untracked `CLAUDE.md` containing `@docs/WORKING_RULES.md`),
    so the working rules apply to it too.
 
 ## 1. Run Geant4
@@ -191,7 +192,7 @@ Read `stage_b/README.md` and `vmm/README.md` first.
   - `gain_vs_data.py`
   - `sps_drift_velocity_check.py`
 - Drift field = (V_drift − V_mesh) / 0.4 cm for the 4 mm gap.
-- Compare shapes and tails, not just means (`../CLAUDE.md`).
+- Compare shapes and tails, not just means (`WORKING_RULES.md`).
 
 ## 10. Record a result
 

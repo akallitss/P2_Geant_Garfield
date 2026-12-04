@@ -122,7 +122,7 @@ SLURM job with `--mem-per-cpu=4000` (`HOWTO.md` §3). It needs ~3 GB and takes a
 ## 5. Pitfalls when running and reading outputs
 
 - **Use `--physics heed`** (the default) for anything about primaries or efficiency, and
-  **`null`** in the Garfield transparency flags. See `../CLAUDE.md`.
+  **`null`** in the Garfield transparency flags. See `WORKING_RULES.md`.
 - **One output file per thread.** `-t 4` gives four files. Use `hadd`, or `collect_results.py`.
   `--heed` only works single-threaded (`-t 1`).
 - **Never divide by `GetEntries()`.** With `--skip-empty` (always on for photons, which are
@@ -140,7 +140,7 @@ SLURM job with `--mem-per-cpu=4000` (`HOWTO.md` §3). It needs ~3 GB and takes a
   It is the main wall background, and a production cut used to suppress it.
 - Geometry changes: keep `include/P2Wedge.hh`, `include/SimConfig.hh`,
   `scripts/model/p2_model.py` and `P2_MODEL.md` in sync. Every number needs a source
-  (`../CLAUDE.md`).
+  (`WORKING_RULES.md`).
 - Conventions: x/y in the gerber frame (beam axis at 0,0), z = 0 at the front window, +z
   downstream; edep in eV, `-e` and ke in MeV.
 

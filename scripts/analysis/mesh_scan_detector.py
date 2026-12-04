@@ -72,7 +72,7 @@ BASKET = REPO.parent / "P2_basket_analysis" / "sps_beam_analysis"
 # Fixed inputs, each with its source
 # ----------------------------------------------------------------------------
 GAP_MM = 3.964                       # drift gas of the 4 mm frame (RunMeta driftGap_mm)
-BASE_MESH = "m18_50"                 # measured mesh, CLAUDE.md
+BASE_MESH = "m18_50"                 # measured mesh, docs/WORKING_RULES.md
 PENNING_R = 0.36                     # docs/results/gain/penning_r_from_gain.csv (150 um, 450 V)
 VM_NOM = 450.0
 # SPS VMM operating point, vmm/README.md 6b and dream_vmm_comparison/data/run_conditions_P2_OUT.json

@@ -2,7 +2,7 @@
 
 Written 2026-11-01 by Alexandra Kallitsopoulou (CEA Saclay) for the student taking over.
 State as of 2026-10-21. Read this first, then `SETUP.md` to get running and
-`../CLAUDE.md` for the working rules. `HOWTO.md` has recipes for everyday tasks once you are
+`WORKING_RULES.md` for the working rules. `HOWTO.md` has recipes for everyday tasks once you are
 set up, including setting up your own accounts and environment from nothing (§0).
 
 ## 1. The question
@@ -75,7 +75,7 @@ the full to-do list: `OPEN_PROBLEMS.md`.
 1. **Week 1: set up and reproduce.** Follow `SETUP.md`. Run its checks, which reproduce
    a published transparency point and a production Geant4 point. Don't change anything until
    they pass. Fix any step in the docs that was wrong.
-2. **Read:** this file, `../CLAUDE.md`, `results/mesh/README.md`, then the logbook slides.
+2. **Read:** this file, `WORKING_RULES.md`, `results/mesh/README.md`, then the logbook slides.
 3. **First task: geometry vs data** (`OPEN_PROBLEMS.md` §2, item 1). Take the finished
    geometry runs (`$P2_DATA/condor_transp/`), plot each variation's transparency vs drift field
    against the SPS and cosmic drift scans, and answer: *can a plausible geometry change explain
