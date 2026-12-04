@@ -42,8 +42,9 @@ ZONE = dict(r_in=114.998, r_out=594.872, edge_off=-5.0, top_cut=540.01)
 T_DRIFT      = 3.964    # drift gas: 4.0 frame ledge - mesh; the frame stands
                         # on the 150 um Dynamask (2026-10-06); scans 1..4 mm
 T_AMP        = 0.150    # confirmed 2026-08-05
-MESH_WIRE    = 0.018    # woven SS mesh 45/18 (2026-10-06): wire diameter
-MESH_OPEN    = 0.045    #   and opening; pitch = wire + opening = 63 um
+MESH_WIRE    = 0.018    # woven SS mesh, measured (microscope, 2026-10-09): wire
+MESH_OPEN    = 0.050    #   diameter and opening; pitch = 68 um. Calendered at the
+                        #   crossings only; the wires stay cylindrical
 T_MESH       = 2 * MESH_WIRE          # weave height, effective-density slab
 MESH_FILL    = math.pi * MESH_WIRE / (4 * (MESH_WIRE + MESH_OPEN))  # ~0.22
 FRONT_GAP    = 3.950    # window -> drift foil = frame top 8.0 - ledge 4.0 - foil 0.050

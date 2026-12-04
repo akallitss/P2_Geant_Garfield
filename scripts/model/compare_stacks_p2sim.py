@@ -126,7 +126,7 @@ def build_rows(theirs, mesh):
         f"{M.T_DRIFT:.3f} mm (4.0 frame − mesh)", g_cm2(M.T_DRIFT, RHO_OURS["gas"]), "gas")
     row("micromesh", mesh_gap,
         f"Ø{d*1e3:.0f} µm wires, pitch {p*1e3:.0f} (open {(p-d)*1e3:.0f}), x+y in 1 plane", g_cm2(steel_eq_theirs, 7.93),
-        M.T_MESH, f"45/18 woven, pitch 63, {M.T_MESH*1e3:.0f} µm eff. slab",
+        M.T_MESH, f"{M.MESH_OPEN*1e3:.0f}/{M.MESH_WIRE*1e3:.0f} woven, pitch {(M.MESH_OPEN+M.MESH_WIRE)*1e3:.0f}, {M.T_MESH*1e3:.0f} µm eff. slab",
         g_cm2(steel_eq_ours, 8.00), "steel")
     row("amp gap", t("AmpGap"), f"{t('AmpGap')*1e3:.0f} µm, no pillars",
         g_cm2(t("AmpGap"), RHO_THEIRS["mmGas"]), M.T_AMP,

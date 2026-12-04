@@ -51,8 +51,8 @@ void PrintUsage() {
     std::cerr << "  --bulge-front <mm>  Front window overpressure sag  (default: 10)\n";
     std::cerr << "  --bulge-back <mm>   Back window overpressure sag  (default: 10)\n";
     std::cerr << "  --mesh-wire <um>    Woven-mesh wire diameter  (default: 18)\n";
-    std::cerr << "  --mesh-open <um>    Woven-mesh opening, pitch = wire + opening  (default: 45;\n";
-    std::cerr << "                      measured mesh is 18/50). Built as a 2*wire slab of\n";
+    std::cerr << "  --mesh-open <um>    Woven-mesh opening, pitch = wire + opening  (default: 50;\n";
+    std::cerr << "                      measured mesh, pitch 68). Built as a 2*wire slab of\n";
     std::cerr << "                      steel at density x pi*wire/(4*pitch); a huge opening\n";
     std::cerr << "                      (e.g. 1e6) leaves the slab but removes its steel\n";
     std::cerr << "  --mesh-model <m>    slab (default) | wires: two crossed layers of steel\n";

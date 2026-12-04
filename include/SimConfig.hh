@@ -70,10 +70,13 @@ struct SimConfig {
                                        // "4 mm drift" (Alexandra 2026-10-06).
                                        // Campaign will scan 1..4 mm via --drift-gap.
     double p2_amp_um         = 150.0;  // amplification gap — confirmed 150 um (2026-08-05)
-    double p2_mesh_wire_um   = 18.0;   // woven SS mesh 45/18: wire diameter and
-    double p2_mesh_open_um   = 45.0;   //   opening, pitch 63 um (Alexandra 2026-10-06;
-                                       //   supersedes "48x19"). Modelled as a 2*wire slab
-                                       //   of effective-density steel.
+    double p2_mesh_wire_um   = 18.0;   // woven SS mesh, MEASURED (microscope,
+    double p2_mesh_open_um   = 50.0;   //   Alexandra 2026-10-09): 18 um wire, 50 um
+                                       //   opening, pitch 68 um (was 45/18 until 2026-12-04).
+                                       //   Calendered: the wires stay cylindrical, the
+                                       //   calendering flattens only the crossings
+                                       //   (thickness not measured). Modelled as a 2*wire
+                                       //   slab of effective-density steel.
                                        //   mm_sim --mesh-wire / --mesh-open
     std::string p2_mesh_model = "slab"; // "slab" (default): the effective-density slab.
                                        // "wires": two crossed layers of steel wires

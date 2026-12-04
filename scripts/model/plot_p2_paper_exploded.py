@@ -54,7 +54,7 @@ SILVER = "#c8ccd1"   # aluminised Mylar (drift cathode)
 STEEL = "#8a9199"    # stainless-steel mesh
 COLOR = {"DriftCathode_Mylar": SILVER, "DriftCathode_Al": SILVER,
          "Micromesh": STEEL}
-MESH = dict(wire=18.0, pitch=68.0)  # µm, calendered plain weave (mesh page)
+MESH = dict(wire=1e3 * M.MESH_WIRE, pitch=1e3 * (M.MESH_WIRE + M.MESH_OPEN))  # µm, measured
 
 
 def group_of(name):

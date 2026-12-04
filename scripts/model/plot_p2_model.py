@@ -549,7 +549,7 @@ def fig_questions(outdir):
         ("cath",  "drift cathode — Al-mylar", "49 µm + 1 µm Al",
                                                             0.60, "#a8e0a8", C_OK),
         ("drift", "DRIFT GAS",                "4 mm",       1.30, "#b3ccff", C_MEAS),
-        ("mesh",  "micromesh — woven SS 45/18 µm",
+        ("mesh",  "micromesh — woven SS 50/18 µm (measured)",
                                               "",           0.55, "#9e9e9e", C_OK),
         ("amp",   "amplification gap",        "150 µm",     0.80, "#ffc4c4", C_OK),
         ("fcu",   "F.Cu readout pads",        "18 µm × 0.98", 0.45, "#cc6619", C_MEAS),

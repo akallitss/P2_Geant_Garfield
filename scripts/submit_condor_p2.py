@@ -155,7 +155,7 @@ def parse_args():
                         "(default: mm_sim's own, 18)")
     p.add_argument("--mesh-open", type=float, default=None,
                    help="Woven-mesh opening [um] passed to mm_sim "
-                        "(default: mm_sim's own, 45). Either mesh option adds "
+                        "(default: mm_sim's own, 50, measured). Either mesh option adds "
                         "_mesh<wire>x<open> to the tags")
     p.add_argument("--mesh-model", choices=["slab", "wires"], default=None,
                    help="mm_sim --mesh-model (default: mm_sim's own, slab); "
