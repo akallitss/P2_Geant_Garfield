@@ -148,7 +148,7 @@ def main():
           f"{LABEL_FS * printed_scale:.1f} pt in the paper")
 
 
-DPI = 500  # ~420 dpi once printed at 0.95 textwidth
+DPI = 500  # ~500 dpi once printed at 0.80 textwidth
 
 
 def parse_args():
@@ -161,10 +161,10 @@ def parse_args():
     ap.add_argument("--roll", type=float, default=-90)
     ap.add_argument("--explode", type=float, default=420.0)
     ap.add_argument("--zoom", type=float, default=1.15)
-    ap.add_argument("--print-width-pt", type=float, default=0.95 * 430.2,
+    ap.add_argument("--print-width-pt", type=float, default=0.80 * 430.2,
                     help="width of the figure in the paper [pt] "
-                         "(0.95 textwidth of the JINST class)")
-    ap.add_argument("--print-fs", type=float, default=11.0,
+                         "(0.80 textwidth of the JINST class)")
+    ap.add_argument("--print-fs", type=float, default=9.0,
                     help="label size in the paper [pt]")
     return ap.parse_args()
 
@@ -235,7 +235,7 @@ def render(args):
             side[:, 1] - (ytop if row > 0 else ybot)))]
         if g == 2:  # the mesh: a zoom on the weave, then its label
             figw, figh = fig.get_size_inches()
-            iw = 0.07
+            iw = 0.055
             ih = iw * figw / figh
             top = ybot - 0.035
             iax = fig.add_axes([xc - iw / 2, top - ih, iw, ih])
