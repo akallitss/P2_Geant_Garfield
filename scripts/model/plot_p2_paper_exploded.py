@@ -25,7 +25,9 @@ sys.path.insert(0, HERE)
 import plot_p2_model as P          # noqa: E402  (also fixes the mplot3d path)
 import p2_model as M               # noqa: E402
 import matplotlib.pyplot as plt    # noqa: E402
-from mpl_toolkits.mplot3d.art3d import Poly3DCollection  # noqa: E402
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection, Line3DCollection  # noqa: E402
+from matplotlib.path import Path  # noqa: E402
+from matplotlib.patches import Rectangle, FancyBboxPatch  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 MAPPING = os.path.join(REPO, "..", "P2_basket_analysis", "Detector_Mapping",
@@ -41,11 +43,18 @@ LABEL_FS = 11
 LABELS = [  # (text, group, row: +1 above / -1 below)
     ("front window\n(bulged Mylar)", 0, -1),
     ("drift cathode\n+ gas frame", 1, +1),
-    ("micromesh\n(150 µm gap)", 2, -1),
-    ("readout PCB (200 µm)\n10 × 128 pads", 3, +1),
+    ("micromesh, woven and calendered\n18 µm wires, 68 µm pitch", 2, -1),
+    ("readout PCB\n10 × 128 pads", 3, +1),
     ("carbon back frame", 4, -1),
     ("back window\n(bulged Mylar)", 5, +1),
 ]
+
+
+SILVER = "#c8ccd1"   # aluminised Mylar (drift cathode)
+STEEL = "#8a9199"    # stainless-steel mesh
+COLOR = {"DriftCathode_Mylar": SILVER, "DriftCathode_Al": SILVER,
+         "Micromesh": STEEL}
+MESH = dict(wire=18.0, pitch=68.0)  # µm, calendered plain weave (mesh page)
 
 
 def group_of(name):
@@ -68,6 +77,55 @@ def load_pads(path):
     return polys, np.array(conn)
 
 
+def mesh_grid(poly, step, z):
+    """Grid lines (two directions) clipped to the mesh outline, at height z."""
+    path = Path(np.asarray(poly))
+    p = np.asarray(poly)
+    segs = []
+    for axis in (0, 1):
+        lo, hi = p[:, axis].min(), p[:, axis].max()
+        olo, ohi = p[:, 1 - axis].min(), p[:, 1 - axis].max()
+        t = np.linspace(olo, ohi, 600)
+        for c in np.arange(lo + step / 2, hi, step):
+            pts = np.column_stack([np.full_like(t, c), t]) if axis == 0 else \
+                np.column_stack([t, np.full_like(t, c)])
+            inside = path.contains_points(pts)
+            # split into continuous inside runs
+            edges = np.flatnonzero(np.diff(np.r_[0, inside.astype(int), 0]))
+            for a, b in zip(edges[::2], edges[1::2]):
+                if b - a > 1:
+                    segs.append([(*pts[a], z), (*pts[b - 1], z)])
+    return segs
+
+
+def draw_weave(ax, n=3):
+    """Top view of a plain weave: each wire goes alternately over and under."""
+    w, pch = MESH["wire"], MESH["pitch"]
+    L = n * pch
+    fc, ec = "#a7aeb6", "#30353a"
+    for i in range(n):          # horizontal wires (drawn first = under)
+        y = (i + 0.5) * pch
+        ax.add_patch(Rectangle((0, y - w/2), L, w, fc=fc, ec=ec, lw=0.6))
+    for j in range(n):          # vertical wires
+        x = (j + 0.5) * pch
+        ax.add_patch(Rectangle((x - w/2, 0), w, L, fc=fc, ec=ec, lw=0.6))
+    for i in range(n):          # horizontal wire back on top at every other crossing
+        for j in range(n):
+            if (i + j) % 2 == 0:
+                x, y = (j + 0.5) * pch, (i + 0.5) * pch
+                ax.add_patch(Rectangle((x - w/2 - 0.8, y - w/2 + 0.6),
+                                       w + 1.6, w - 1.2, fc=fc, ec="none",
+                                       zorder=3))
+                ax.plot([x - w/2 - 0.8, x + w/2 + 0.8], [y - w/2] * 2,
+                        color=ec, lw=0.6, zorder=4)
+                ax.plot([x - w/2 - 0.8, x + w/2 + 0.8], [y + w/2] * 2,
+                        color=ec, lw=0.6, zorder=4)
+    ax.set_xlim(0, L); ax.set_ylim(0, L); ax.set_aspect("equal")
+    ax.set_xticks([]); ax.set_yticks([])
+    for sp in ax.spines.values():
+        sp.set_edgecolor("0.25"); sp.set_linewidth(0.9)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(REPO, "docs", "figures",
@@ -85,7 +143,7 @@ def main():
     layers, frames, windows, _ = M.build_stack()
     parts = [L for L in layers + frames + windows if group_of(L.name) is not None]
 
-    fig = plt.figure(figsize=(12, 5.0))
+    fig = plt.figure(figsize=(12, 6.0))
     ax = fig.add_subplot(projection="3d", computed_zorder=False)
     # Draw from the back (group 5) to the front (group 0): the camera looks at
     # the beam-side faces, so the front pieces must be painted last.
@@ -98,8 +156,15 @@ def main():
             continue
         g = group_of(L.name)
         alpha = 0.30 if "Window" in L.name else min(max(L.alpha, 0.5), 0.95)
-        P.add_prism(ax, L.poly, Z(L.z0, g), Z(L.z0 + L.t, g), L.color, alpha,
+        if L.name == "Micromesh":
+            alpha = 0.75
+        P.add_prism(ax, L.poly, Z(L.z0, g), Z(L.z0 + L.t, g),
+                    COLOR.get(L.name, L.color), alpha,
                     hole=getattr(L, "hole", None), k=64, lw=0.12)
+        if L.name == "Micromesh":  # symbolic weave: a coarse grid, not to scale
+            ax.add_collection3d(Line3DCollection(
+                mesh_grid(L.poly, 16.0, Z(L.z0, g) - 0.6), colors="#4a4f55",
+                linewidths=0.35))
         if L.name == "PCB_Cu_F":  # pads on the beam-side face of the board
             faces = [np.column_stack([p, np.full(4, z_pads - 0.5)]) for p in pads]
             ax.add_collection3d(Poly3DCollection(
@@ -111,7 +176,7 @@ def main():
     ax.set_box_aspect((630, 580, zhi - zlo), zoom=args.zoom)
     ax.view_init(elev=args.elev, azim=args.azim, roll=args.roll)
     ax.set_axis_off()
-    fig.subplots_adjust(left=0, right=1, top=1.0, bottom=0.0)
+    fig.subplots_adjust(left=0, right=1, top=1.0, bottom=0.25)
     for c in ax.collections:
         c.set_clip_on(False)
     fig.canvas.draw()
@@ -135,6 +200,20 @@ def main():
             pts[pts[:, 1] < np.median(pts[:, 1])]
         tip = side[np.argmin(np.abs(side[:, 0] - xc) + 0.3 * np.abs(
             side[:, 1] - (ytop if row > 0 else ybot)))]
+        if g == 2:  # the mesh: a zoom on the weave, then its label
+            figw, figh = fig.get_size_inches()
+            iw = 0.07
+            ih = iw * figw / figh
+            top = ybot - 0.035
+            iax = fig.add_axes([xc - iw / 2, top - ih, iw, ih])
+            draw_weave(iax)
+            ax.annotate("", xy=tip, xycoords="figure fraction",
+                        xytext=(xc, top), textcoords="figure fraction",
+                        arrowprops=dict(arrowstyle="-", lw=0.9, color="0.25",
+                                        ls=(0, (3, 2)), shrinkA=0, shrinkB=2))
+            fig.text(xc, top - ih - 0.015, text, ha="center", va="top",
+                     fontsize=LABEL_FS)
+            continue
         ax.annotate(text, xy=tip, xycoords="figure fraction",
                     xytext=(xc, ytop + 0.06 if row > 0 else ybot - 0.06),
                     textcoords="figure fraction", ha="center",
